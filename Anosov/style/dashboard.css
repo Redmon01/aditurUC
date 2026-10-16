@@ -1,0 +1,151 @@
+/* ============================================
+   DASHBOARD.CSS - Стили для личных кабинетов
+   ============================================ */
+
+/* Контейнер для контента внутри билета */
+.dash-content {
+    position: absolute;
+    /* Координаты внутренней области билета (подогнано под .o1 из style.css) */
+    left: 22%; 
+    top: 18%;
+    width: 56%;
+    height: 55%;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5cqw;
+    font-family: 'Inter', sans-serif;
+}
+
+/* Заголовок внутри билета (ИС Абитуриент) */
+.dash-header {
+    text-align: center;
+    font-size: 1.8cqw;
+    font-weight: 700;
+    color: #BC3531;
+    margin-bottom: 1cqw;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1cqw;
+}
+
+.dash-header img {
+    height: 3cqw;
+    width: auto;
+}
+
+/* Сетка для кнопок меню */
+.menu-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr; /* Две колонки по умолчанию */
+    gap: 1.2cqw;
+    width: 100%;
+}
+
+/* Модификатор для одной колонки (если нужно) */
+.menu-grid.single-col {
+    grid-template-columns: 1fr;
+}
+
+/* Стиль кнопок меню (в стиле вашего дизайна) */
+.menu-btn {
+    background: #F1DAB4; /* Цвет бумаги */
+    border: max(1px, 0.15cqw) solid #BC3531; /* Красная рамка */
+    border-radius: 0.8cqw;
+    color: #BC3531;
+    font-size: 1.1cqw;
+    font-weight: 700;
+    padding: 0.8cqw 0.5cqw;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s ease;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 2px 2px 5px rgba(0,0,0,0.1);
+    min-height: 4cqw;
+}
+
+.menu-btn:hover {
+    background: #BC3531;
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 3px 3px 8px rgba(0,0,0,0.2);
+}
+
+/* Главная кнопка действия (справа или снизу, как "Получить билет") */
+.action-area {
+    margin-top: auto; /* Прижимает к низу контейнера */
+    display: flex;
+    justify-content: flex-end; /* Или center, в зависимости от макета */
+    gap: 1cqw;
+}
+
+/* Специфичная кнопка действия (красная градиентная) */
+.btn-action {
+    background: linear-gradient(86deg, #A9201F 32%, #F62E2D 86%);
+    border: max(1px, 0.1cqw) solid #000;
+    border-radius: 0.5cqw;
+    box-shadow: inset 0 4px 4px rgba(0,0,0,.25);
+    color: #fff;
+    font-size: 1.2cqw;
+    font-weight: 700;
+    font-style: italic;
+    padding: 0.8cqw 1.5cqw;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: filter 0.2s;
+}
+
+.btn-action:hover {
+    filter: brightness(1.1);
+}
+
+/* Область контента (белый/бежевый прямоугольник в центре) */
+.content-placeholder {
+    background: rgba(241, 218, 180, 0.5); /* Полупрозрачный бежевый */
+    border: 1px dashed #BC3531;
+    border-radius: 0.5cqw;
+    flex-grow: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #BC3531;
+    font-size: 1cqw;
+    opacity: 0.7;
+}
+
+/* Адаптация под мобильные (портретная ориентация) */
+@media (max-aspect-ratio: 1/1) {
+    .dash-content {
+        left: 10%;
+        top: 42%; /* Ниже, так как билет смещен вниз в style.css */
+        width: 80%;
+        height: 40%;
+        gap: 2cqw;
+    }
+    
+    .dash-header { font-size: 4cqw; }
+    .dash-header img { height: 6cqw; }
+    
+    .menu-grid { gap: 2cqw; }
+    
+    .menu-btn {
+        font-size: 2.5cqw;
+        padding: 1.5cqw 1cqw;
+        min-height: 8cqw;
+        border-width: 0.3cqw;
+    }
+    
+    .btn-action {
+        font-size: 3cqw;
+        padding: 1.5cqw 3cqw;
+    }
+    
+    .content-placeholder { font-size: 2.5cqw; }
+}

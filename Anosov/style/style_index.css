@@ -1,0 +1,148 @@
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden}
+html{background:#f7dcc0}
+body{height:100dvh;display:grid;place-items:center;font-family:'Inter',sans-serif}
+body::before{content:'';position:fixed;inset:-60px;background:url('images/фон2.png') center / cover no-repeat;filter:blur(30px) brightness(.9);z-index:-1}
+.stage{position:relative;container-type:size;overflow:hidden;background:url('images/фон2.png') center / cover no-repeat, #f7dcc0;
+ width:min(100vw,calc(100dvh*16/9));height:min(100dvh,calc(100vw*9/16))}
+.stage-inner{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden}
+.frm{display:contents}
+.o{position:absolute;font-family:inherit;outline:none;border-style:solid;border-width:0}
+a.o{text-decoration:none}
+input.o::placeholder,textarea.o::placeholder{color:inherit;opacity:.5}
+input.o:focus-visible,textarea.o:focus-visible,select.o:focus-visible{outline:2px solid rgba(246,46,45,.7);outline-offset:2px}
+button.o,a.o{cursor:pointer}
+button.o:hover,a.btn:hover{filter:brightness(1.08)}
+a.o:hover{text-decoration:underline}
+textarea.o{resize:none}
+.o1{left:20.573%;top:13.148%;width:58.906%;height:63.796%;z-index:1;background:url('images/ticket-stamp.png') center / contain no-repeat;font-size:1.25cqw;font-weight:700;font-style:normal;color:#BC3531;text-align:center;line-height:1.2;display:flex;align-items:center;justify-content:center;white-space:pre-line}
+.o2{left:43.333%;top:43.796%;width:19.427%;height:3.519%;z-index:2;background:#F1DAB4;border:max(1px,0.104cqw) solid #000000;border-radius:0.26cqw;font-size:0.938cqw;font-weight:400;font-style:normal;color:#000000;text-align:left;line-height:1.2;padding:0 0.521cqw}
+.o3{left:43.333%;top:36.389%;width:19.427%;height:3.519%;z-index:3;background:#F1DAB4;border:max(1px,0.104cqw) solid #000000;border-radius:0.26cqw;font-size:0.938cqw;font-weight:400;font-style:normal;color:#000000;text-align:left;line-height:1.2;padding:0 0.521cqw}
+.o4{left:43.333%;top:31.759%;width:5.729%;height:4.63%;z-index:4;font-size:1.667cqw;font-weight:400;font-style:normal;color:#BC3531;text-align:center;line-height:1.2;display:flex;align-items:center;justify-content:center;white-space:pre-line}
+.o5{left:35.573%;top:39.907%;width:20.833%;height:4.63%;z-index:5;font-size:1.25cqw;font-weight:400;font-style:normal;color:#BC3531;text-align:center;line-height:1.2;display:flex;align-items:center;justify-content:center;white-space:pre-line}
+.o6{left:46.458%;top:53.889%;width:12.188%;height:5.833%;z-index:6;background:linear-gradient(86deg, #A9201F 32%, #F62E2D 86%);border:max(1px,0.052cqw) solid #000000;border-radius:0.521cqw;box-shadow:inset 0 4px 4px rgba(0,0,0,.25);font-size:1.667cqw;font-weight:700;font-style:italic;color:#ffffff;text-align:center;line-height:1.2;display:flex;align-items:center;justify-content:center;white-space:pre-line}
+.o7{left:42.656%;top:47.315%;width:20.833%;height:4.63%;z-index:7;font-size:0.885cqw;font-weight:400;font-style:normal;color:#BC3531;text-align:center;line-height:1.2;display:flex;align-items:center;justify-content:center;white-space:pre-line}
+.o8{left:41.198%;top:66.204%;width:20.833%;height:4.63%;z-index:8;font-size:1.25cqw;font-weight:400;font-style:normal;color:#BC3531;text-align:center;line-height:1.2;display:flex;align-items:center;justify-content:center;white-space:pre-line}
+.o9{left:44.74%;top:69.074%;width:15.625%;height:4.815%;z-index:9;background:url('images/линия.png') center / contain no-repeat;font-size:1.25cqw;font-weight:700;font-style:normal;color:#BC3531;text-align:center;line-height:1.2;display:flex;align-items:center;justify-content:center;white-space:pre-line}
+.o10{left:83.542%;top:56.759%;width:16.719%;height:20.833%;z-index:10;background:url('images/шляпа.png') center / contain no-repeat;font-size:1.25cqw;font-weight:700;font-style:normal;color:#BC3531;text-align:center;line-height:1.2;display:flex;align-items:center;justify-content:center;white-space:pre-line}
+.o11{left:71.875%;top:63.889%;width:15.625%;height:18.519%;z-index:11;background:url('images/стрелка.png') center / contain no-repeat;font-size:1.25cqw;font-weight:700;font-style:normal;color:#BC3531;text-align:center;line-height:1.2;display:flex;align-items:center;justify-content:center;white-space:pre-line}
+.o12{left:65.469%;top:70.833%;width:20.833%;height:4.63%;z-index:12;transform:rotate(-5deg);font-size:1.25cqw;font-weight:400;font-style:normal;color:#BC3531;text-align:center;line-height:1.2;display:flex;align-items:center;justify-content:center;white-space:pre-line}
+.o13{left:-1.302%;top:77.593%;width:103.073%;height:26.852%;z-index:13;background:url('images/футер.png') center / contain no-repeat;font-size:1.25cqw;font-weight:700;font-style:normal;color:#BC3531;text-align:center;line-height:1.2;display:flex;align-items:center;justify-content:center;white-space:pre-line}
+@media (max-aspect-ratio:1/1){
+.stage{background:url('images/фон2.png') center / cover no-repeat, #f7dcc0;width:min(100vw,calc(100dvh*480/900));height:min(100dvh,calc(100vw*900/480))}
+.stage-inner{width:480px;height:900px}
+.o1{left:20.625%;top:38.889%;width:58.958%;height:19.111%;z-index:1;background:url('images/ticket-stamp.png') center / contain no-repeat;font-size:5cqw;font-weight:700;font-style:normal;color:#BC3531;text-align:center;line-height:1.2;display:flex;align-items:center;justify-content:center;white-space:pre-line}
+.o2{left:43.333%;top:48.111%;width:19.375%;height:1.111%;z-index:2;background:#F1DAB4;border:max(1px,0.417cqw) solid #000000;border-radius:1.042cqw;font-size:3.75cqw;font-weight:400;font-style:normal;color:#000000;text-align:left;line-height:1.2;padding:0 2.083cqw}
+.o3{left:43.333%;top:45.889%;width:19.375%;height:1.111%;z-index:3;background:#F1DAB4;border:max(1px,0.417cqw) solid #000000;border-radius:1.042cqw;font-size:3.75cqw;font-weight:400;font-style:normal;color:#000000;text-align:left;line-height:1.2;padding:0 2.083cqw}
+.o4{left:43.333%;top:44.556%;width:5.625%;height:1.444%;z-index:4;font-size:6.667cqw;font-weight:400;font-style:normal;color:#BC3531;text-align:center;line-height:1.2;display:flex;align-items:center;justify-content:center;white-space:pre-line}
+.o5{left:35.625%;top:47%;width:20.833%;height:1.444%;z-index:5;font-size:5cqw;font-weight:400;font-style:normal;color:#BC3531;text-align:center;line-height:1.2;display:flex;align-items:center;justify-content:center;white-space:pre-line}
+.o6{left:46.458%;top:51.222%;width:12.292%;height:1.778%;z-index:6;background:linear-gradient(86deg, #A9201F 32%, #F62E2D 86%);border:max(1px,0.208cqw) solid #000000;border-radius:2.083cqw;box-shadow:inset 0 4px 4px rgba(0,0,0,.25);font-size:6.667cqw;font-weight:700;font-style:italic;color:#ffffff;text-align:center;line-height:1.2;display:flex;align-items:center;justify-content:center;white-space:pre-line}
+.o7{left:42.708%;top:49.222%;width:20.833%;height:1.444%;z-index:7;font-size:3.542cqw;font-weight:400;font-style:normal;color:#BC3531;text-align:center;line-height:1.2;display:flex;align-items:center;justify-content:center;white-space:pre-line}
+.o8{left:41.25%;top:54.889%;width:20.833%;height:1.444%;z-index:8;font-size:5cqw;font-weight:400;font-style:normal;color:#BC3531;text-align:center;line-height:1.2;display:flex;align-items:center;justify-content:center;white-space:pre-line}
+.o9{left:44.792%;top:55.667%;width:15.625%;height:1.444%;z-index:9;background:url('images/линия.png') center / contain no-repeat;font-size:5cqw;font-weight:700;font-style:normal;color:#BC3531;text-align:center;line-height:1.2;display:flex;align-items:center;justify-content:center;white-space:pre-line}
+.o10{left:83.542%;top:52%;width:16.667%;height:6.222%;z-index:10;background:url('images/шляпа.png') center / contain no-repeat;font-size:5cqw;font-weight:700;font-style:normal;color:#BC3531;text-align:center;line-height:1.2;display:flex;align-items:center;justify-content:center;white-space:pre-line}
+.o11{left:71.875%;top:54.222%;width:15.625%;height:5.556%;z-index:11;background:url('images/стрелка.png') center / contain no-repeat;font-size:5cqw;font-weight:700;font-style:normal;color:#BC3531;text-align:center;line-height:1.2;display:flex;align-items:center;justify-content:center;white-space:pre-line}
+.o12{left:65.417%;top:56.222%;width:20.833%;height:1.444%;z-index:12;transform:rotate(-5deg);font-size:5cqw;font-weight:400;font-style:normal;color:#BC3531;text-align:center;line-height:1.2;display:flex;align-items:center;justify-content:center;white-space:pre-line}
+.o13{left:-1.25%;top:58.333%;width:103.125%;height:8.111%;z-index:13;background:url('images/футер.png') center / contain no-repeat;font-size:5cqw;font-weight:700;font-style:normal;color:#BC3531;text-align:center;line-height:1.2;display:flex;align-items:center;justify-content:center;white-space:pre-line}
+}
+/* ===== Делаем шляпу кликабельной ===== */
+.o10 {
+    cursor: pointer;
+    transition: transform 0.25s ease, filter 0.2s ease;
+}
+.o10:hover {
+    transform: translateY(-2px) scale(1.03);
+    filter: drop-shadow(0 4px 6px rgba(188, 53, 49, 0.4));
+}
+
+/* ===== Выпадающее меню ролей ===== */
+.role-dropdown {
+    position: absolute;
+    /* Позиция над шляпой — подгоняем под координаты o10 */
+    left: 78%;
+    top: 44%;
+    z-index: 100;
+    width: 18cqw;
+    background: #F1DAB4;
+    border: max(1px, 0.15cqw) solid #BC3531;
+    border-radius: 0.6cqw;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+    padding: 0.6cqw;
+    font-family: 'Inter', sans-serif;
+
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-0.5cqw) scale(0.97);
+    transform-origin: top right;
+    transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s;
+}
+
+.role-dropdown.open {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0) scale(1);
+}
+
+.role-dropdown__title {
+    text-align: center;
+    font-size: 1.1cqw;
+    font-weight: 700;
+    color: #BC3531;
+    padding-bottom: 0.4cqw;
+    margin-bottom: 0.4cqw;
+    border-bottom: max(1px, 0.1cqw) dashed #BC3531;
+    letter-spacing: 0.02em;
+}
+
+.role-dropdown__item {
+    display: block;
+    padding: 0.5cqw 0.7cqw;
+    font-size: 1cqw;
+    font-weight: 500;
+    color: #5a3a2a;
+    text-decoration: none;
+    border-radius: 0.4cqw;
+    margin: 0.2cqw 0;
+    transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+
+.role-dropdown__item:hover {
+    background: linear-gradient(86deg, #A9201F 32%, #F62E2D 86%);
+    color: #ffffff;
+    text-decoration: none;
+    transform: translateX(2px);
+}
+
+/* ===== Адаптив для портретной ориентации (телефоны) ===== */
+@media (max-aspect-ratio: 1/1) {
+    .role-dropdown {
+        left: 60%;
+        top: 45%;
+        width: 36cqw;
+        padding: 1.2cqw;
+    }
+    .role-dropdown__title { font-size: 3.6cqw; padding-bottom: 1cqw; margin-bottom: 1cqw; }
+    .role-dropdown__item  { font-size: 3cqw;  padding: 1.2cqw 1.6cqw; margin: 0.5cqw 0; }
+}
+/* ===== Шляпа кликабельна ===== */
+.o10{cursor:pointer;transition:transform .25s ease,filter .2s ease}
+.o10:hover{transform:translateY(-2px) scale(1.03);filter:drop-shadow(0 4px 6px rgba(188,53,49,.4))}
+
+/* ===== Выпадающее меню ролей ===== */
+.role-dropdown{
+    position:absolute;left:78%;top:44%;z-index:100;width:18cqw;
+    background:#F1DAB4;border:max(1px,.15cqw) solid #BC3531;border-radius:.6cqw;
+    box-shadow:0 6px 20px rgba(0,0,0,.25);padding:.6cqw;font-family:'Inter',sans-serif;
+    opacity:0;visibility:hidden;transform:translateY(-.5cqw) scale(.97);transform-origin:top right;
+    transition:opacity .22s ease,transform .22s ease,visibility .22s;
+}
+.role-dropdown.open{opacity:1;visibility:visible;transform:translateY(0) scale(1)}
+.role-dropdown__title{text-align:center;font-size:1.1cqw;font-weight:700;color:#BC3531;padding-bottom:.4cqw;margin-bottom:.4cqw;border-bottom:max(1px,.1cqw) dashed #BC3531}
+.role-dropdown__item{display:block;padding:.5cqw .7cqw;font-size:1cqw;font-weight:500;color:#5a3a2a;text-decoration:none;border-radius:.4cqw;margin:.2cqw 0;transition:background .18s,color .18s,transform .18s}
+.role-dropdown__item:hover{background:linear-gradient(86deg,#A9201F 32%,#F62E2D 86%);color:#fff;transform:translateX(2px)}
+
+@media (max-aspect-ratio:1/1){
+    .role-dropdown{left:60%;top:45%;width:36cqw;padding:1.2cqw}
+    .role-dropdown__title{font-size:3.6cqw;padding-bottom:1cqw;margin-bottom:1cqw}
+    .role-dropdown__item{font-size:3cqw;padding:1.2cqw 1.6cqw;margin:.5cqw 0}
+}

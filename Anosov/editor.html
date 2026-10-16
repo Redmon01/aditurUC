@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Конструктор страниц (Fixed + JSON)</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{display:grid;grid-template-rows:auto 1fr;background:#161616;color:#eee;font:13px 'Inter',sans-serif;overflow:hidden}
+button,select,input,textarea{font:inherit}
+header{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:8px 12px;background:#1c1c1c;border-bottom:2px solid #BC3531}
+header .grp{display:flex;gap:6px;align-items:center}
+header .sep{width:1px;height:24px;background:#444}
+button{background:#BC3531;color:#fff;border:0;border-radius:5px;padding:6px 11px;cursor:pointer;font-weight:700}
+button:hover{background:#F62E2D}
+button.g{background:#3a3a3a}button.g:hover{background:#505050}
+button.on{outline:2px solid #FFD700}
+.tab{background:#2b2b2b}.tab.act{background:#BC3531}
+select,input[type=text],input[type=number],textarea{background:#2a2a2a;color:#eee;border:1px solid #444;border-radius:4px;padding:5px 7px;width:100%}
+#st{color:#9c9;font-size:12px}
+#main{display:grid;grid-template-columns:190px 1fr 330px;min-height:0}
+#layers,#insp{overflow:auto;background:#1a1a1a;padding:10px}
+#layers{border-right:1px solid #333}#insp{border-left:1px solid #333}
+.ly{padding:6px 8px;border-radius:4px;cursor:pointer;display:flex;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ly:hover{background:#2a2a2a}.ly.act{background:#BC3531}
+#canvas{overflow:auto;background:#0c0c0c;padding:20px;display:flex}
+#wrap{position:relative;margin:auto;flex:none;box-shadow:0 0 40px #000}
+#stage{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden}
+/* ИСПРАВЛЕНО: добавлены width и height, чтобы кнопки не исчезали */
+.stage-inner { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: hidden; }
+.o{position:absolute;cursor:move;user-select:none;overflow:hidden}
+.o:hover{outline:1px dashed rgba(255,215,0,.7)}
+#sel{position:absolute;border:2px solid #FFD700;pointer-events:none;display:none}
+#sel i{position:absolute;width:11px;height:11px;background:#FFD700;border:1px solid #000;pointer-events:auto}
+h4{margin:14px 0 6px;color:#FFD700;font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+h4:first-child{margin-top:0}
+.r{display:grid;grid-template-columns:105px 1fr;gap:6px;align-items:center;margin-bottom:5px}
+.r.c{grid-template-columns:20px 1fr}
+.r input[type=color]{width:100%;height:28px;padding:0;border:1px solid #444;background:none}
+.row2{display:flex;gap:6px;margin:6px 0}.row2>*{flex:1}
+.note{color:#999;font-size:12px;line-height:1.4;margin:6px 0}
+#canvas.pan,#canvas.pan *{cursor:grab!important}#canvas.panning,#canvas.panning *{cursor:grabbing!important}
+#lines{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
+#lines .ln,#lines .gap,#lines .gd{position:absolute}
+#lines .gd{pointer-events:auto;background:#3ab0ff}
+#lines .gd.v{top:0;bottom:0;width:1px}
+#lines .gd.h{left:0;right:0;height:1px}
+#lines .gd::after{content:'';position:absolute}
+#lines .gd.v::after{left:-5px;right:-5px;top:0;bottom:0;cursor:ew-resize}
+#lines .gd.h::after{top:-5px;bottom:-5px;left:0;right:0;cursor:ns-resize}
+#lines .cl{border:0 dashed #0ff;opacity:.8}
+#lines .cl.v{top:0;bottom:0;border-left-width:1px}
+#lines .cl.h{left:0;right:0;border-top-width:1px}
+#lines .sm{background:#ff3df2}
+#lines .gap{background:#ff9f1c}
+#lines .gb{position:absolute;background:#ff9f1c;color:#000;font:700 11px monospace;padding:1px 4px;border-radius:3px;transform:translate(-50%,-50%);white-space:nowrap}
+#hud{position:fixed;bottom:12px;left:calc(190px + (100vw - 520px)/2);transform:translateX(-50%);background:rgba(0,0,0,.88);color:#FFD700;font:12px monospace;padding:6px 12px;border-radius:6px;z-index:40;pointer-events:none;display:none;white-space:nowrap}
+</style>
+</head>
+<body>
+<header>
+  <div class="grp" id="tabs"></div>
+  <div class="sep"></div>
+  <div class="grp" id="add"></div>
+  <div class="sep"></div>
+  <div class="grp">
+    <button class="g" id="mD">🖥 ПК</button><button class="g" id="mM">📱 Телефон</button>
+    <button class="g" id="zOut" title="Отдалить">−</button><button class="g" id="zv" style="min-width:58px">100%</button><button class="g" id="zIn" title="Приблизить">＋</button><button class="g" id="z100" title="1:1">1:1</button>
+    <select id="grid" style="width:90px"><option value="0">Без сетки</option><option value="5">5 px</option><option value="10">10 px</option><option value="20">20 px</option></select>
+  </div>
+  <div class="sep"></div>
+  <div class="grp">
+    <button class="g on" id="tCenter">✛ Центр</button>
+    <button class="g on" id="tGaps">↔ Отступы</button>
+    <button class="g on" id="tSnap">🧲 Привязка</button>
+    <button class="g" id="gV">┃＋</button>
+    <button class="g" id="gH">━＋</button>
+    <button class="g" id="gClr">✕ линии</button>
+  </div>
+  <div class="sep"></div>
+  <div class="grp">
+    <button class="g" id="undo">↶</button>
+    <button class="g" id="newP">🗑 Новый</button>
+    <div id="export-buttons" style="display:flex;gap:6px;"></div>
+    <!-- КНОПКИ JSON -->
+    <button class="g" id="saveJ" title="Скачать весь проект в файл">💾 JSON</button>
+    <button class="g" id="openJ" title="Загрузить проект из файла">📂 JSON</button>
+    <input type="file" id="fJ" accept=".json" hidden>
+    <input type="file" id="fI" accept="image/*" hidden>
+    <span id="st"></span>
+  </div>
+</header>
+<div id="main">
+  <div id="layers"></div>
+  <div id="canvas"><div id="wrap"><div id="stage"><div id="inner"></div></div><div id="lines"></div><div id="sel"></div></div></div>
+  <div id="insp"></div>
+</div>
+<div id="hud"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const DW = 1920, DH = 1080, MW = 480, MH = 900, KEY = 'circus-editor-fixed';
+const TYPES = { box: ['▭', 'Рамка'], image: ['🖼', 'Картинка'], text: ['T', 'Текст'], input: ['⌨', 'Поле'], button: ['⏺', 'Кнопка'], link: ['🔗', 'Ссылка'] };
+let P, mode = 'd', sel = null, zoom = 1, zoomSet = 0, grid = 0, hist = [], drag = null, saveT = 0;
+let showCenter = true, showGaps = true, snapOn = true, tmp = [], spaceDown = false, pan = null;
+const exporters = {};
+
+const PRESETS = {
+    'Поле: крем': { fs: 18, color: '#000000', weight: 400, italic: false, align: 'left', bg: '#F1DAB4', bw: 2, bc: '#000000', br: 5, shadow: '', pad: 10 },
+    'Кнопка: красная': { fs: 32, color: '#ffffff', weight: 700, italic: true, align: 'center', bg: 'linear-gradient(86deg,#A9201F 32%,#F62E2D 86%)', bw: 1, bc: '#000000', br: 10, shadow: 'inset 0 4px 4px rgba(0,0,0,.25)', pad: 0 },
+    'Заголовок': { fs: 40, color: '#BC3531', weight: 700, italic: true, align: 'left', bg: '', bw: 0, bc: '#000000', br: 0, shadow: '', pad: 0 },
+    'Подпись': { fs: 24, color: '#BC3531', weight: 400, italic: false, align: 'center', bg: '', bw: 0, bc: '#000000', br: 0, shadow: '', pad: 0 }
+};
+const baseS = () => ({ fs: 24, fsm: 0, color: '#BC3531', weight: 700, italic: false, align: 'center', bg: '', img: '', imgSize: '100% 100%', bw: 0, bc: '#000000', br: 0, shadow: '', rot: 0, op: 1, pad: 0 });
+
+const newPage = (slug, title) => ({ slug, title, bg: { color: '#f7dcc0', img: '', imgM: '', size: 'cover' }, forms: {}, objs: [], nid: 1, safeArea: { w: DW, h: DH, mw: MW, mh: MH } });
+function mk(pg, type, over = {}, d = {}) {
+    const o = { id: 'o' + (pg.nid++), type, text: '', href: '', form: '', z: pg.objs.length + 1, hideD: false, hideM: false, d: { x: 100, y: 100, w: 300, h: 60, ...d }, m: null, s: baseS(), f: { name: '', ftype: 'text', req: false, ph: '', auto: '', max: '', opts: '' }, b: { kind: 'submit', name: '', value: '', action: '' } };
+    if (type === 'box') { Object.assign(o.s, { bg: 'rgba(255,255,255,.4)', bw: 2, bc: '#BC3531', br: 12 }); o.d.w = 400; o.d.h = 300 }
+    if (type === 'image') { o.s.imgSize = 'contain'; o.d.w = 300; o.d.h = 200 }
+    if (type === 'text') { Object.assign(o.s, PRESETS['Подпись']); o.text = 'Текст'; o.d.w = 400; o.d.h = 50 }
+    if (type === 'link') { Object.assign(o.s, PRESETS['Подпись']); o.text = 'Ссылка'; o.href = '#'; o.d.w = 300; o.d.h = 48 }
+    if (type === 'input') { Object.assign(o.s, PRESETS['Поле: крем']); o.f.name = 'field' + (pg.nid - 1); o.f.ph = 'Введите значение'; o.d.w = 430; o.d.h = 60 }
+    if (type === 'button') { Object.assign(o.s, PRESETS['Кнопка: красная']); o.text = 'Кнопка'; o.d.w = 270; o.d.h = 74 }
+    for (const k in over) { if (k === 's') Object.assign(o.s, over.s); else if (k === 'f') Object.assign(o.f, over.f); else if (k === 'b') Object.assign(o.b, over.b); else o[k] = over[k] }
+    pg.objs.push(o); return o;
+}
+function seed() {
+    const pg = newPage('index', 'Вход — Цирк');
+    const I = (img, s) => ({ s: { img, imgSize: s || 'contain' } });
+    mk(pg, 'image', I(''), { x: 377, y: 150, w: 1165, h: 704 });
+    mk(pg, 'text', { text: 'Логин', s: { ...PRESETS['Заголовок'], fs: 32, color: '#A43929' } }, { x: 745, y: 340, w: 430, h: 39 });
+    mk(pg, 'input', { form: 'login', f: { name: 'login', req: true, ph: '', auto: 'username' } }, { x: 745, y: 389, w: 430, h: 40 });
+    mk(pg, 'text', { text: 'Пароль', s: { ...PRESETS['Заголовок'], fs: 32, color: '#A22A21' } }, { x: 745, y: 449, w: 430, h: 39 });
+    mk(pg, 'input', { form: 'login', f: { name: 'password', ftype: 'password', req: true, ph: '', auto: 'current-password' } }, { x: 745, y: 498, w: 430, h: 40 });
+    mk(pg, 'button', { text: 'Войти', form: 'login', b: { kind: 'submit' } }, { x: 825, y: 630, w: 269, h: 74 });
+    mk(pg, 'link', { text: 'Сменить роль', href: 'role.php', s: { fs: 40, rot: -4 } }, { x: 1160, y: 860, w: 260, h: 48 });
+    mk(pg, 'image', I('', 'cover'), { x: 0, y: 889, w: 1920, h: 191 });
+    return pg;
+}
+function load() { try { const j = localStorage.getItem(KEY); if (j) return JSON.parse(j) } catch (e) { } return { pages: [seed()], cur: 0, assets: {} } }
+const pg = () => P.pages[P.cur];
+const cur = () => pg().objs.find(o => o.id === sel) || null;
+function save() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(P)); $('#st').textContent = 'автосохранено ' + new Date().toLocaleTimeString() } catch (e) { $('#st').textContent = '⚠ не влезло' } }, 400) }
+function snap() { hist.push(JSON.stringify({ pages: P.pages, cur: P.cur })); if (hist.length > 60) hist.shift() }
+function undo() { const j = hist.pop(); if (!j) return; const s = JSON.parse(j); P.pages = s.pages; P.cur = Math.min(s.cur, s.pages.length - 1); sel = null; renderAll() }
+
+const px = v => Math.round(v * 1000) / 1000;
+const initM = o => ({ x: px(o.d.x * .25), y: px(315 + o.d.y * .25), w: px(o.d.w * .25), h: px(o.d.h * .25) });
+const geo = (o, m) => m === 'm' ? (o.m || (o.m = initM(o))) : o.d;
+const fsOf = (o, m) => m !== 'm' ? o.s.fs : (o.s.fsm || ((o.type === 'input' || o.type === 'button') ? 20 : Math.max(14, Math.round(o.s.fs * .5))));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const assetUrl = p => P.assets[p] || p;
+
+function decl(o, m, ex) {
+    const s = o.s, g = geo(o, m);
+    const sa = pg().safeArea || {};
+    const W = m === 'm' ? (sa.mw || MW) : (sa.w || DW);
+    const H = m === 'm' ? (sa.mh || MH) : (sa.h || DH);
+    const k = m === 'm' ? 4.8 : 19.2;
+    const U = v => ex ? px(v / k) + 'cqw' : px(v) + 'px';
+    const hide = m === 'm' ? o.hideM : o.hideD, c = [];
+    if (ex) c.push(`left:${px(g.x / W * 100)}%`, `top:${px(g.y / H * 100)}%`, `width:${px(g.w / W * 100)}%`, `height:${px(g.h / H * 100)}%`);
+    else c.push(`left:${g.x}px`, `top:${g.y}px`, `width:${g.w}px`, `height:${g.h}px`);
+    c.push(`z-index:${o.z}`);
+    if (!ex && o.type === 'image' && !s.img && !s.bg) c.push('outline:1px dashed rgba(255,255,255,.4)');
+    const L = []; if (s.img) L.push(`url('${ex ? s.img : assetUrl(s.img)}') center / ${s.imgSize || '100% 100%'} no-repeat`); if (s.bg) L.push(s.bg);
+    if (L.length) c.push('background:' + L.join(', '));
+    if (s.bw > 0) c.push(`border:${ex ? `max(1px,${U(s.bw)})` : s.bw + 'px'} solid ${s.bc}`);
+    if (s.br) c.push(`border-radius:${U(s.br)}`);
+    if (s.shadow) c.push('box-shadow:' + s.shadow);
+    if (s.rot) c.push(`transform:rotate(${s.rot}deg)`);
+    c.push(`font-size:${U(fsOf(o, m))}`, `font-weight:${s.weight}`, `font-style:${s.italic ? 'italic' : 'normal'}`, `color:${s.color}`, `text-align:${s.align}`, 'line-height:1.2');
+    const real = ex && o.type === 'input';
+    if (!real) { c.push('display:flex', 'align-items:center', `justify-content:${s.align === 'left' ? 'flex-start' : s.align === 'right' ? 'flex-end' : 'center'}`, 'white-space:pre-line') }
+    if (s.pad) c.push(`padding:${o.f.ftype === 'textarea' && real ? U(s.pad) : '0 ' + U(s.pad)}`);
+    if (s.op !== 1) c.push(`opacity:${s.op}`);
+    if (hide) c.push(ex ? 'display:none' : 'opacity:.2');
+    else if (ex && m === 'm' && o.hideD) c.push(real ? 'display:block' : 'display:flex');
+    return c;
+}
+
+function stageSize() { const sa = pg().safeArea || {}; return mode === 'm' ? [sa.mw || MW, sa.mh || MH] : [sa.w || DW, sa.h || DH] }
+function fit() { const [W, H] = stageSize(); const c = $('#canvas'); zoom = zoomSet || Math.max(.1, Math.min((c.clientWidth - 42) / W, (c.clientHeight - 42) / H, 1.5)) }
+function layout() {
+    const [W, H] = stageSize(); fit();
+    const w = $('#wrap'), st = $('#stage'), inn = $('#inner');
+    $('#zv').textContent = Math.round(zoom * 100) + '%';
+    w.style.width = W * zoom + 'px'; w.style.height = H * zoom + 'px';
+    st.style.width = W + 'px'; st.style.height = H + 'px'; st.style.transform = `scale(${zoom})`;
+    inn.style.width = W + 'px'; inn.style.height = H + 'px';
+    const b = pg().bg, img = mode === 'm' && b.imgM ? b.imgM : b.img;
+    const L = []; if (img) L.push(`url('${assetUrl(img)}') center / ${b.size} no-repeat`); if (b.color) L.push(b.color);
+    st.style.background = L.join(', ');
+}
+function renderStage() {
+    layout(); const st = $('#inner'); st.innerHTML = '';
+    [...pg().objs].sort((a, b) => a.z - b.z).forEach(o => {
+        const el = document.createElement('div'); el.className = 'o'; el.dataset.id = o.id; el.style.cssText = decl(o, mode, false).join(';');
+        if (o.type === 'input') { const t = o.f.ftype === 'password' ? '••••••' : (o.f.ph || o.f.name); el.innerHTML = `<span style="opacity:.55;pointer-events:none">${esc(t)}</span>` }
+        else if (o.type === 'text' || o.type === 'link' || o.type === 'button') el.textContent = o.text;
+        st.appendChild(el)
+    });
+    updateSel();
+}
+
+function GD() { const p = pg(); p.guides = p.guides || { d: [], m: [] }; return p.guides[mode] }
+function cands(o) {
+    const [W, H] = stageSize(), vx = [0, W / 2, W], hy = [0, H / 2, H];
+    GD().forEach(q => (q.t === 'v' ? vx : hy).push(q.p));
+    pg().objs.forEach(x => { if (x === o || (mode === 'm' ? x.hideM : x.hideD)) return; const q = geo(x, mode); vx.push(q.x, q.x + q.w / 2, q.x + q.w); hy.push(q.y, q.y + q.h / 2, q.y + q.h) });
+    return [vx, hy];
+}
+function nearest(vals, list, th) { let b = null; for (const v of vals) for (const c of list) { const d = c - v; if (Math.abs(d) <= th && (b === null || Math.abs(d) < Math.abs(b.d))) b = { d, c } } return b }
+function snapMove(o, g) {
+    tmp = []; const th = 7 / zoom, [vx, hy] = cands(o);
+    const bx = nearest([g.x, g.x + g.w / 2, g.x + g.w], vx, th); if (bx) { g.x = Math.round(g.x + bx.d); tmp.push({ t: 'v', p: bx.c }) }
+    const by = nearest([g.y, g.y + g.h / 2, g.y + g.h], hy, th); if (by) { g.y = Math.round(g.y + by.d); tmp.push({ t: 'h', p: by.c }) }
+}
+function renderLines() {
+    const L = $('#lines'), [W, H] = stageSize(), z = zoom; let h = '';
+    if (showCenter) h += `<div class="ln cl v" style="left:${W / 2 * z}px"></div><div class="ln cl h" style="top:${H / 2 * z}px"></div>`;
+    GD().forEach((q, i) => h += `<div class="gd ${q.t}" data-gi="${i}" style="${q.t === 'v' ? 'left' : 'top'}:${q.p * z}px"></div>`);
+    tmp.forEach(q => h += q.t === 'v' ? `<div class="ln sm" style="left:${q.p * z}px;top:0;bottom:0;width:1px"></div>` : `<div class="ln sm" style="top:${q.p * z}px;left:0;right:0;height:1px"></div>`);
+    const o = cur();
+    if (o && showGaps) {
+        const g = geo(o, mode), cx = (g.x + g.w / 2) * z, cy = (g.y + g.h / 2) * z;
+        const hz = (a, b, y, n) => n <= 0 ? '' : `<div class="gap" style="left:${a}px;top:${y}px;width:${b - a}px;height:1px"></div><div class="gb" style="left:${(a + b) / 2}px;top:${y}px">${Math.round(n)}</div>`;
+        const vt = (a, b, x, n) => n <= 0 ? '' : `<div class="gap" style="top:${a}px;left:${x}px;height:${b - a}px;width:1px"></div><div class="gb" style="top:${(a + b) / 2}px;left:${x}px">${Math.round(n)}</div>`;
+        h += hz(0, g.x * z, cy, g.x) + hz((g.x + g.w) * z, W * z, cy, W - g.x - g.w) + vt(0, g.y * z, cx, g.y) + vt((g.y + g.h) * z, H * z, cx, H - g.y - g.h);
+    }
+    L.innerHTML = h;
+}
+function updateHud() {
+    const o = cur(), el = $('#hud'); if (!o) { el.style.display = 'none'; return }
+    const g = geo(o, mode), [W, H] = stageSize(), l = Math.round(g.x), r = Math.round(W - g.x - g.w), t = Math.round(g.y), b = Math.round(H - g.y - g.h);
+    el.textContent = `x:${l} y:${t} | ${Math.round(g.w)}×${Math.round(g.h)} | ←${l} →${r} ↑${t} ↓${b}`; el.style.display = 'block';
+}
+function updateSel() {
+    const s = $('#sel'), o = cur(); if (!o) { s.style.display = 'none'; renderLines(); updateHud(); return }
+    const g = geo(o, mode); s.style.display = 'block'; s.style.left = g.x * zoom + 'px'; s.style.top = g.y * zoom + 'px'; s.style.width = g.w * zoom + 'px'; s.style.height = g.h * zoom + 'px';
+    if (!s.firstChild) { const pos = { nw: [0, 0], n: [.5, 0], ne: [1, 0], e: [1, .5], se: [1, 1], s: [.5, 1], sw: [0, 1], w: [0, .5] }; for (const d in pos) { const i = document.createElement('i'); i.dataset.h = d; i.style.left = `calc(${pos[d][0] * 100}% - 6px)`; i.style.top = `calc(${pos[d][1] * 100}% - 6px)`; i.style.cursor = d + '-resize'; s.appendChild(i) } }
+    renderLines(); updateHud();
+}
+function renderLayers() {
+    $('#layers').innerHTML = '<h4>Слои</h4>' + [...pg().objs].sort((a, b) => b.z - a.z).map(o => `<div class="ly ${o.id === sel ? 'act' : ''}" data-sel="${o.id}">${TYPES[o.type][0]} ${esc(o.text || o.f.name || TYPES[o.type][1])}</div>`).join('');
+}
+function renderTabs() {
+    $('#tabs').innerHTML = P.pages.map((p, i) => `<button class="tab ${i === P.cur ? 'act' : ''}" data-page="${i}">${esc(p.slug)}.php</button>`).join('') + '<button class="g" data-act="addpage" title="Новая">＋</button><button class="g" data-act="duppage" title="Дублировать">📄</button>';
+    $('#add').innerHTML = Object.entries(TYPES).map(([t, v]) => `<button class="g" data-add="${t}">${v[0]} ${v[1]}</button>`).join('');
+    $('#mD').classList.toggle('on', mode === 'd'); $('#mM').classList.toggle('on', mode === 'm');
+}
+function renderAll() { renderTabs(); renderStage(); renderLayers(); renderInsp(); save() }
+function select(id) { if (sel !== id) { sel = id; renderLayers(); renderInsp() } updateSel() }
+
+function root(k) { return k.startsWith('pg.') ? [pg(), k.slice(3)] : [cur(), k] }
+function getK(k) {
+    const [r, p] = root(k); if (!r) return '';
+    if (p.startsWith('g.')) return geo(r, mode)[p.slice(2)];
+    if (p === 'fsz') return fsOf(r, mode);
+    if (p === 'hide') return mode === 'm' ? r.hideM : r.hideD;
+    if (p.startsWith('sa.')) { const sa = r.safeArea || {}; const prop = p.slice(3); if (mode === 'm') return prop.startsWith('m') ? sa[prop] : (prop === 'w' ? DW : prop === 'h' ? DH : 0); return sa[prop] }
+    return p.split('.').reduce((a, x) => a?.[x], r);
+}
+function setK(k, v) {
+    const [r, p] = root(k); if (!r) return;
+    if (p.startsWith('g.')) { geo(r, mode)[p.slice(2)] = v; return }
+    if (p === 'fsz') { if (mode === 'm') r.s.fsm = v; else r.s.fs = v; return }
+    if (p === 'hide') { if (mode === 'm') r.hideM = v; else r.hideD = v; return }
+    if (p.startsWith('sa.')) { if (!r.safeArea) r.safeArea = { w: DW, h: DH, mw: MW, mh: MH }; r.safeArea[p.slice(3)] = v; return }
+    const a = p.split('.'); const last = a.pop(); const t = a.reduce((x, y) => x[y], r); t[last] = v;
+}
+const I = (l, k, t = 'text', a = '') => `<label class="r"><span>${l}</span><input data-k="${k}" data-t="${t === 'number' ? 'n' : 's'}" type="${t}" ${a} value="${esc(getK(k))}"></label>`;
+const N = (l, k, a = '') => I(l, k, 'number', a);
+const C = (l, k, rr = '') => `<label class="r c"><input type="checkbox" data-k="${k}" data-t="c" ${rr ? 'data-r="1"' : ''} ${getK(k) ? 'checked' : ''}><span>${l}</span></label>`;
+const S = (l, k, opts, rr = '') => `<label class="r"><span>${l}</span><select data-k="${k}" data-t="s" ${rr ? 'data-r="1"' : ''}>${opts.map(x => { const [v, t] = Array.isArray(x) ? x : [x, x]; return `<option value="${esc(v)}" ${String(getK(k)) === String(v) ? 'selected' : ''}>${esc(t)}</option>` }).join('')}</select></label>`;
+const hexOr = v => /^#[0-9a-f]{6}$/i.test(v) ? v : '#000000';
+const COL = (l, k) => `<label class="r"><span>${l}</span><input type="color" data-k="${k}" data-t="s" value="${hexOr(getK(k))}"></label>`;
+const TA = (l, k) => `<label class="r"><span>${l}</span><textarea data-k="${k}" data-t="s" rows="2">${esc(getK(k))}</textarea></label>`;
+const UP = (k) => `<div class="row2"><button class="g" data-up="${k}">📁 Картинка</button><button class="g" data-clr="${k}">✕</button></div>`;
+
+function renderInsp() {
+    const el = $('#insp'), o = cur();
+    if (!o) {
+        const p = pg(), ids = [...new Set(p.objs.map(x => x.form).filter(Boolean))]; ids.forEach(i => { p.forms[i] = p.forms[i] || { method: 'post', action: '' } });
+        el.innerHTML = `<h4>Страница</h4>${I('Заголовок', 'pg.title')}${I('Имя файла', 'pg.slug')}
+  <h4>Фон</h4>${I('Цвет', 'pg.bg.color')}${I('Картинка ПК', 'pg.bg.img')}${UP('pg.bg.img')}${S('Размер', 'pg.bg.size', ['cover', 'contain', '100% 100%'])}
+  <h4>Safe Area</h4><div class="row2">${N('Ширина', 'pg.sa.w')}${N('Высота', 'pg.sa.h')}</div>
+  <h4>Формы</h4>${ids.length ? ids.map(i => `<div class="note"><b>${esc(i)}</b></div>${S('Метод', 'pg.forms.' + i + '.method', ['post', 'get'])}`).join('') : '<div class="note">Нет форм</div>'}
+  <h4>Управление</h4><div class="row2"><button class="g" data-act="delpage">Удалить страницу</button></div>`; return
+    }
+    const t = o.type, ml = mode === 'm' ? ' (моб.)' : ' (ПК)';
+    const hasText = ['text', 'link', 'button'].includes(t), formable = t === 'input' || t === 'button';
+    const hasAction = t === 'image' || t === 'button';
+    el.innerHTML = `<h4>${TYPES[t][1]}</h4>
+ ${hasText ? TA('Текст', 'text') : ''}
+ ${t === 'link' ? I('Ссылка (href)', 'href') : ''}
+ ${t === 'input' ? `${S('Тип', 'f.ftype', ['text', 'password', 'email', 'tel', 'number', 'date', 'textarea', 'select', 'file'], 1)}${I('name', 'f.name')}${I('Подсказка', 'f.ph')}${C('Обязательное', 'f.req')}` : ''}
+ ${t === 'button' ? `${S('Вид', 'b.kind', [['submit', 'Отправить'], ['button', 'JS'], ['link', 'Ссылка']], 1)}${o.b.kind === 'link' ? I('href', 'href') : `${I('name', 'b.name')}${I('value', 'b.value')}`}` : ''}
+ ${hasAction ? I('Действие (data-action)', 'b.action', 'text', 'placeholder="для JS"') : ''}
+ ${formable ? I('Форма (id)', 'form', 'text', 'placeholder="login"') : ''}
+ <h4>Размер и позиция${ml}</h4>
+ <div class="row2">${N('X', 'g.x')}${N('Y', 'g.y')}</div><div class="row2">${N('W', 'g.w')}${N('H', 'g.h')}</div>
+ ${N('Поворот °', 's.rot', 'step="1"')}${C('Скрыть', 'hide')}
+ <h4>Стиль</h4>
+ <label class="r"><span>Пресет</span><select data-act="preset"><option value="">— выбрать —</option>${Object.keys(PRESETS).map(x => `<option>${x}</option>`).join('')}</select></label>
+ ${I('Фон (CSS)', 's.bg')}<div class="row2"><input type="color" data-bgpick style="height:28px;padding:0;background:none;border:1px solid #444"></div>
+ ${I('Картинка', 's.img')}${UP('s.img')}${S('Заполнение', 's.imgSize', ['100% 100%', 'contain', 'cover'])}
+ ${N('Рамка px', 's.bw')}${COL('Цвет рамки', 's.bc')}${N('Скругление', 's.br')}${I('Тень', 's.shadow')}
+ ${hasText || t === 'input' ? `${N('Шрифт px', 'fsz')}${S('Жирность', 's.weight', [400, 700])}${C('Курсив', 's.italic')}${COL('Цвет текста', 's.color')}${S('Выравнивание', 's.align', [['left', 'слева'], ['center', 'центр'], ['right', 'справа']])}` : ''}
+ <h4>Действия</h4>
+ <div class="row2"><button class="g" data-act="dup">Дублировать</button><button class="g" data-act="del">Удалить</button></div>
+ <div class="row2"><button class="g" data-act="front">Выше слой</button><button class="g" data-act="back">Ниже слой</button></div>`;
+}
+
+const insp = $('#insp');
+insp.addEventListener('focusin', e => { if (e.target.dataset.k || e.target.dataset.act) snap() });
+function onField(e) {
+    const t = e.target; if (t.dataset.bgpick !== undefined) { const o = cur(); o.s.bg = t.value; renderStage(); renderInsp(); save(); return }
+    if (t.dataset.act === 'preset') { const o = cur(); if (PRESETS[t.value]) { Object.assign(o.s, PRESETS[t.value]); if (mode === 'm') o.s.fsm = 0; renderStage(); renderInsp(); save() } return }
+    const k = t.dataset.k; if (!k) return;
+    let v = t.value; if (t.dataset.t === 'c') v = t.checked; else if (t.dataset.t === 'n') { v = parseFloat(v); if (isNaN(v)) v = 0 }
+    if (k === 's.weight') v = +v;
+    setK(k, v);
+    if (k === 'pg.slug') { pg().slug = String(v).replace(/[^a-zA-Z0-9_-]/g, '') || 'page'; renderTabs() }
+    renderStage(); renderLayers(); save();
+}
+insp.addEventListener('input', onField); insp.addEventListener('change', e => { if (e.target.tagName === 'SELECT' || e.target.type === 'checkbox') onField(e) });
+
+let upKey = null;
+function pickImage(k) { upKey = k; $('#fI').value = ''; $('#fI').click() }
+$('#fI').addEventListener('change', e => {
+    const f = e.target.files[0]; if (!f) return; const r = new FileReader();
+    r.onload = () => { snap(); const path = 'images/' + f.name; P.assets[path] = r.result; setK(upKey, path); renderAll() }; r.readAsDataURL(f);
+});
+
+document.addEventListener('click', e => {
+    const b = e.target.closest('button,[data-sel],[data-page]'); if (!b) return;
+    if (b.dataset.up) { pickImage(b.dataset.up); return }
+    if (b.dataset.clr) { snap(); setK(b.dataset.clr, ''); renderAll(); return }
+    if (b.dataset.sel !== undefined) { select(b.dataset.sel); renderStage(); return }
+    if (b.dataset.page !== undefined) { P.cur = +b.dataset.page; sel = null; renderAll(); return }
+    if (b.dataset.add) { snap(); const p = pg(), [W, H] = stageSize(); const o = mk(p, b.dataset.add); const g = geo(o, mode); if (mode === 'm') { g.w = Math.min(g.w, 440); } g.x = Math.round((W - g.w) / 2); g.y = Math.round((H - g.h) / 2); o.z = p.objs.length; sel = o.id; renderAll(); return }
+    const a = b.dataset.act, o = cur(); if (!a) return;
+    if (a === 'dup' && o) { snap(); const c = JSON.parse(JSON.stringify(o)); c.id = 'o' + (pg().nid++); c.z = pg().objs.length + 1; c.d.x += 20; c.d.y += 20; pg().objs.push(c); sel = c.id; renderAll() }
+    if (a === 'del' && o) { snap(); pg().objs = pg().objs.filter(x => x !== o); sel = null; renderAll() }
+    if (a === 'front' || a === 'back') { snap(); const arr = [...pg().objs].sort((x, y) => x.z - y.z), i = arr.indexOf(o), j = i + (a === 'front' ? 1 : -1); if (j >= 0 && j < arr.length) { [arr[i], arr[j]] = [arr[j], arr[i]] } arr.forEach((x, n) => x.z = n + 1); renderAll() }
+    if (a === 'addpage') { snap(); let n = P.pages.length + 1, slug = 'page' + n; P.pages.push(newPage(slug, 'Страница ' + n)); P.cur = P.pages.length - 1; sel = null; renderAll() }
+    if (a === 'duppage') { 
+        snap(); const src = pg(); const copy = JSON.parse(JSON.stringify(src)); 
+        let n = P.pages.length + 1; copy.slug = src.slug + '-copy'; copy.title = src.title + ' (копия)'; copy.nid = 100 + n; 
+        copy.objs.forEach(obj => { obj.id = 'o' + (copy.nid++); });
+        P.pages.push(copy); P.cur = P.pages.length - 1; sel = null; renderAll(); 
+    }
+    if (a === 'delpage') { if (P.pages.length < 2) { alert('Нельзя удалить единственную страницу'); return } if (!confirm('Удалить страницу?')) return; snap(); P.pages.splice(P.cur, 1); P.cur = 0; sel = null; renderAll() }
+});
+
+$('#mD').onclick = () => { mode = 'd'; renderAll() }; $('#mM').onclick = () => { mode = 'm'; renderAll() };
+$('#grid').onchange = e => { grid = +e.target.value; updateSel() };
+const tgl = (id, get) => { $(id).classList.toggle('on', get()); updateSel() };
+$('#tCenter').onclick = () => { showCenter = !showCenter; tgl('#tCenter', () => showCenter) };
+$('#tGaps').onclick = () => { showGaps = !showGaps; tgl('#tGaps', () => showGaps) };
+$('#tSnap').onclick = () => { snapOn = !snapOn; tgl('#tSnap', () => snapOn) };
+function addGuide(t) { snap(); const o = cur(), [W, H] = stageSize(); let p = o ? (t === 'v' ? geo(o, mode).x + geo(o, mode).w / 2 : geo(o, mode).y + geo(o, mode).h / 2) : (t === 'v' ? W / 4 : H / 4); GD().push({ t, p: Math.round(p) }); updateSel(); save() }
+$('#gV').onclick = () => addGuide('v'); $('#gH').onclick = () => addGuide('h');
+$('#gClr').onclick = () => { if (GD().length) { snap(); pg().guides[mode] = []; updateSel(); save() } };
+$('#undo').onclick = undo;
+$('#newP').onclick = () => { if (!confirm('Очистить всё?')) return; try { localStorage.removeItem(KEY) } catch (e) { } P = { pages: [seed()], cur: 0, assets: {} }; sel = null; hist = []; renderAll() };
+window.addEventListener('resize', () => { layout(); updateSel() });
+
+$('#wrap').addEventListener('mousedown', e => {
+    const gd = e.target.closest('.gd');
+    if (gd) { snap(); drag = { t: 'g', gi: +gd.dataset.gi, out: false }; e.preventDefault(); return }
+    const h = e.target.dataset.h;
+    if (h && cur()) { snap(); drag = { t: 'r', dir: h, sx: e.clientX, sy: e.clientY, g: { ...geo(cur(), mode) } }; e.preventDefault(); return }
+    const el = e.target.closest('.o'); if (!el) { select(null); renderStage(); return }
+    select(el.dataset.id); renderStage(); snap(); drag = { t: 'm', sx: e.clientX, sy: e.clientY, g: { ...geo(cur(), mode) } }; e.preventDefault();
+});
+document.addEventListener('mousemove', e => {
+    if (!drag) return;
+    if (drag.t === 'g') {
+        const q = GD()[drag.gi]; if (!q) return; const r = $('#wrap').getBoundingClientRect(), [W, H] = stageSize();
+        const raw = q.t === 'v' ? (e.clientX - r.left) / zoom : (e.clientY - r.top) / zoom, lim = q.t === 'v' ? W : H;
+        q.p = grid ? Math.round(raw / grid) * grid : Math.round(raw);
+        drag.out = raw < -8 || raw > lim + 8;
+        renderLines(); const el = $('#hud'); el.textContent = (q.t === 'v' ? 'x = ' : 'y = ') + q.p + (drag.out ? ' (отпусти для удаления)' : ''); el.style.display = 'block';
+        return
+    }
+    const o = cur(); if (!o) return; const g = geo(o, mode);
+    const dx = (e.clientX - drag.sx) / zoom, dy = (e.clientY - drag.sy) / zoom, S = v => grid ? Math.round(v / grid) * grid : Math.round(v), d0 = drag.g;
+    if (drag.t === 'm') { g.x = S(d0.x + dx); g.y = S(d0.y + dy) }
+    else { let { x, y, w, h } = d0; const d = drag.dir; if (d.includes('e')) w = Math.max(10, S(d0.w + dx)); if (d.includes('s')) h = Math.max(10, S(d0.h + dy)); if (d.includes('w')) { w = Math.max(10, S(d0.w - dx)); x = d0.x + d0.w - w } if (d.includes('n')) { h = Math.max(10, S(d0.h - dy)); y = d0.y + d0.h - h } Object.assign(g, { x, y, w, h }) }
+    if (snapOn && !e.altKey) { if (drag.t === 'm') snapMove(o, g); } else tmp = [];
+    renderStage();
+});
+document.addEventListener('mouseup', () => { if (drag) { if (drag.t === 'g' && drag.out) GD().splice(drag.gi, 1); drag = null; tmp = []; updateSel(); save() } });
+$('#wrap').addEventListener('dblclick', e => { const gd = e.target.closest('.gd'); if (gd) { snap(); GD().splice(+gd.dataset.gi, 1); updateSel(); save() } });
+document.addEventListener('keydown', e => {
+    if (e.target.matches('input,textarea,select')) return;
+    if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); undo(); return }
+    if (e.key === '+' || e.key === '=') { e.preventDefault(); setZoom(zoom * 1.25); return }
+    if (e.key === '-' || e.key === '_') { e.preventDefault(); setZoom(zoom / 1.25); return }
+    if (e.key === '0') { setZoom(0); return }
+    if (e.key === '1' && !e.ctrlKey && !e.metaKey) { setZoom(1); return }
+    const o = cur(); if (!o) return;
+    if (e.key === 'Delete' || e.key === 'Backspace') { snap(); pg().objs = pg().objs.filter(x => x !== o); sel = null; renderAll(); return }
+    const st = e.shiftKey ? 10 : 1, g = geo(o, mode); let m = true;
+    if (e.key === 'ArrowLeft') g.x -= st; else if (e.key === 'ArrowRight') g.x += st; else if (e.key === 'ArrowUp') g.y -= st; else if (e.key === 'ArrowDown') g.y += st; else m = false;
+    if (m) { e.preventDefault(); renderStage(); save() }
+});
+
+const ident = s => String(s || '').replace(/[^A-Za-z0-9_]/g, '_').replace(/^(\d)/, '_$1') || 'f';
+const phpS = s => String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+const phpText = s => esc(s).replace(/\{\{\s*(\w+)\s*\}\}/g, (_, n) => `<?= e((string)($${n} ?? '')) ?>`);
+function ensureM(p) { p.objs.forEach(o => { if (!o.m) o.m = initM(o) }) }
+
+exporters.css = function (p) {
+    ensureM(p); const b = p.bg;
+    const bgD = img => { const L = []; if (img) L.push(`url('${img}') center / ${b.size} no-repeat`); if (b.color) L.push(b.color); return L.join(', ') || 'transparent' };
+    let c = `*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden}
+html{background:${b.color || '#b8312c'}}
+body{height:100dvh;display:grid;place-items:center;font-family:'Inter',sans-serif}
+${b.img ? `body::before{content:'';position:fixed;inset:-60px;background:url('${b.img}') center / cover no-repeat;filter:blur(30px) brightness(.9);z-index:-1}\n` : ''}.stage{position:relative;container-type:size;overflow:hidden;background:${bgD(b.img)};
+ width:min(100vw,calc(100dvh*16/9));height:min(100dvh,calc(100vw*9/16))}
+.stage-inner{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden}
+.frm{display:contents}
+.o{position:absolute;font-family:inherit;outline:none;border-style:solid;border-width:0}
+a.o{text-decoration:none}
+input.o::placeholder,textarea.o::placeholder{color:inherit;opacity:.5}
+input.o:focus-visible,textarea.o:focus-visible,select.o:focus-visible{outline:2px solid rgba(246,46,45,.7);outline-offset:2px}
+button.o,a.o{cursor:pointer}
+button.o:hover,a.btn:hover{filter:brightness(1.08)}
+a.o:hover{text-decoration:underline}
+textarea.o{resize:none}
+`;
+    p.objs.forEach(o => { c += `.${o.id}{${decl(o, 'd', true).join(';')}}\n` });
+    const sa = p.safeArea || {}; const mW = sa.mw || MW, mH = sa.mh || MH;
+    c += `@media (max-aspect-ratio:1/1){
+${b.imgM ? `body::before{background-image:url('${b.imgM}')}\n` : ''}.stage{background:${bgD(b.imgM || b.img)};width:min(100vw,calc(100dvh*${mW}/${mH}));height:min(100dvh,calc(100vw*${mH}/${mW}))}
+.stage-inner{width:${mW}px;height:${mH}px}
+`;
+    p.objs.forEach(o => { c += `.${o.id}{${decl(o, 'm', true).join(';')}}\n` });
+    return c + '}\n';
+}
+
+function elHTML(o, p) {
+    const cls = `o ${o.id}`, t = o.type;
+    const isImgBtn = t === 'image' && o.b && o.b.action;
+    if (t === 'box') return `<div class="${cls}"></div>`;
+    if (isImgBtn) { const action = esc(o.b.action); return `<button class="${cls}" type="button" data-action="${action}"></button>` }
+    if (t === 'image') return `<div class="${cls}"></div>`;
+    if (t === 'text') return `<div class="${cls}">${phpText(o.text)}</div>`;
+    if (t === 'link') return `<a class="${cls}" href="${esc(o.href)}">${phpText(o.text)}</a>`;
+    if (t === 'button') {
+        if (o.b.kind === 'link') return `<a class="${cls} btn" href="${esc(o.href)}">${phpText(o.text)}</a>`;
+        const a = (o.b.name ? ` name="${esc(o.b.name)}"` : '') + (o.b.value ? ` value="${esc(o.b.value)}"` : '') + (o.b.action ? ` data-action="${esc(o.b.action)}"` : '');
+        return `<button class="${cls}" type="${o.b.kind === 'button' ? 'button' : 'submit'}"${a}>${phpText(o.text)}</button>`
+    }
+    const f = o.f, n = f.name || o.id, id = ident(n), at = ` name="${esc(n)}" id="${esc(id)}" aria-label="${esc(f.ph || n)}"` + (f.req ? ' required' : '') + (f.auto ? ` autocomplete="${esc(f.auto)}"` : '') + (f.max ? ` maxlength="${esc(f.max)}"` : '');
+    const val = `<?= e((string)($_POST['${phpS(n)}'] ?? '')) ?>`;
+    if (f.ftype === 'textarea') return `<textarea class="${cls}"${at} placeholder="${esc(f.ph)}">${val}</textarea>`;
+    if (f.ftype === 'select') return `<select class="${cls}"${at}>${(f.opts || '').split(',').map(x => x.trim()).filter(Boolean).map(x => `<option value="${esc(x)}"<?= (($_POST['${phpS(n)}'] ?? '') === '${phpS(x)}') ? ' selected' : '' ?>>${esc(x)}</option>`).join('')}</select>`;
+    const v = (f.ftype === 'password' || f.ftype === 'file') ? '' : ` value="${val}"`;
+    return `<input class="${cls}" type="${f.ftype}"${at} placeholder="${esc(f.ph)}"${v}>`;
+}
+
+exporters.php = function (p) {
+    const forms = {}; p.objs.forEach(o => { if (o.form && (o.type === 'input' || o.type === 'button')) (forms[o.form] = forms[o.form] || []).push(o) });
+    const vars = new Set(); p.objs.forEach(o => { (o.text || '').replace(/\{\{\s*(\w+)\s*\}\}/g, (_, n) => vars.add(n)) });
+    let h = `<?php\ndeclare(strict_types=1);\nsession_start();\nif (empty($_SESSION['csrf'])) { $_SESSION['csrf'] = bin2hex(random_bytes(32)); }\nfunction e(string $s): string { return htmlspecialchars($s, ENT_QUOTES, 'UTF-8'); }\n`;
+    const ids = Object.keys(forms);
+    ids.forEach(id => h += `$error_${ident(id)} = '';\n`);
+    ids.forEach(id => {
+        const fs = forms[id].filter(o => o.type === 'input'), ev = '$error_' + ident(id), fm = p.forms[id] || { method: 'post' }, M = fm.method === 'get' ? 'GET' : 'POST', SG = M === 'GET' ? '$_GET' : '$_POST';
+        h += `\nif ($_SERVER['REQUEST_METHOD'] === '${M}' && (${SG}['_form'] ?? '') === '${phpS(id)}') {\n`;
+        if (M === 'POST') h += `    if (!hash_equals($_SESSION['csrf'], (string)($_POST['csrf'] ?? ''))) { ${ev} = 'Сессия устарела'; } else {\n`;
+        else h += '    {\n';
+        fs.filter(o => o.f.ftype !== 'file').forEach(o => { const n = o.f.name || o.id; h += `        $${ident(n)} = ${o.f.ftype === 'password' ? '' : 'trim('}(string)(${SG}['${phpS(n)}'] ?? '')${o.f.ftype === 'password' ? '' : ')'};\n` });
+        fs.filter(o => o.f.req && o.f.ftype !== 'file').forEach(o => { const n = o.f.name || o.id; h += `        if (${ev} === '' && $${ident(n)} === '') ${ev} = 'Заполните поле';\n` });
+        h += `        if (${ev} === '') { /* TODO: бэкенд */ }\n    }\n}\n`;
+    });
+    h += `?>\n<!DOCTYPE html>\n<html lang="ru">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<title>${esc(p.title)}</title>\n<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">\n<link rel="stylesheet" href="${p.slug}.css">\n</head>\n<body>\n<main class="stage">\n    <div class="stage-inner">\n`;
+    const sorted = [...p.objs].sort((a, b) => a.z - b.z);
+    sorted.filter(o => !o.form || !forms[o.form]).forEach(o => h += '        ' + elHTML(o, p) + '\n');
+    ids.forEach(id => {
+        const fm = p.forms[id] || { method: 'post', action: '' }, file = forms[id].some(o => o.type === 'input' && o.f.ftype === 'file');
+        h += `        <form class="frm" method="${fm.method}" action="${esc(fm.action || '')}"${file ? ' enctype="multipart/form-data"' : ''}>\n            <input type="hidden" name="_form" value="${esc(id)}">\n` + (fm.method === 'get' ? '' : `            <input type="hidden" name="csrf" value="<?= e($_SESSION['csrf']) ?>">\n`);
+        sorted.filter(o => o.form === id && forms[id].includes(o)).forEach(o => h += '            ' + elHTML(o, p) + '\n');
+        h += '        </form>\n';
+    });
+    return h + '    </div>\n</main>\n</body>\n</html>\n';
+}
+
+function dl(name, blob) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000) }
+const txt = (s, t = 'text/plain;charset=utf-8') => new Blob([s], { type: t });
+
+// ===== JSON СОХРАНЕНИЕ И ЗАГРУЗКА =====
+$('#saveJ').onclick = () => {
+    const dataStr = JSON.stringify(P, null, 2);
+    dl('project.json', txt(dataStr, 'application/json'));
+};
+
+$('#openJ').onclick = () => $('#fJ').click();
+$('#fJ').onchange = e => { 
+    const f = e.target.files[0]; 
+    if (!f) return; 
+    f.text().then(t => { 
+        try { 
+            P = JSON.parse(t); 
+            sel = null; 
+            hist = []; 
+            renderAll(); 
+            alert('✅ Проект успешно загружен!');
+        } catch (x) { 
+            alert('❌ Ошибка: файл не является корректным JSON'); 
+        } 
+    });
+    e.target.value = ''; // сброс, чтобы можно было загрузить тот же файл снова
+};
+
+function setZoom(z, cx, cy) {
+    const c = $('#canvas'), w = $('#wrap'), r = w.getBoundingClientRect();
+    if (cx === undefined) { const cr = c.getBoundingClientRect(); cx = cr.left + cr.width / 2; cy = cr.top + cr.height / 2 }
+    const mx = (cx - r.left) / zoom, my = (cy - r.top) / zoom;
+    zoomSet = z ? Math.max(.1, Math.min(4, z)) : 0;
+    renderStage();
+    if (zoomSet) { const r2 = w.getBoundingClientRect(); c.scrollLeft += r2.left + mx * zoom - cx; c.scrollTop += r2.top + my * zoom - cy }
+}
+$('#zIn').onclick = () => setZoom(zoom * 1.25);
+$('#zOut').onclick = () => setZoom(zoom / 1.25);
+$('#zv').onclick = () => setZoom(0);
+$('#z100').onclick = () => setZoom(1);
+
+P = load();
+renderAll();
+</script>
+</body>
+</html>
