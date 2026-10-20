@@ -1,0 +1,899 @@
+﻿<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Конструктор страниц (Fixed + JSON)</title>
+<style>
+/* ===== ОБЩИЕ СТИЛИ РЕДАКТОРА ===== */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden}
+body{background:#17181c;color:#e8e8ea;font:13px/1.4 'Inter',system-ui,sans-serif;display:flex;flex-direction:column}
+button{font:inherit;cursor:pointer;background:#26272c;color:#e8e8ea;border:1px solid #3a3b41;border-radius:6px;padding:5px 9px}
+button:hover{background:#313238}
+button.on{background:#f62e2d;border-color:#f62e2d;color:#fff}
+select,input{font:inherit;background:#26272c;color:#e8e8ea;border:1px solid #3a3b41;border-radius:6px;padding:4px 6px}
+/* ===== ТУЛБАР ===== */
+#toolbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 8px;background:#1e1f24;border-bottom:1px solid #33343a;z-index:10}
+#toolbar .sep{width:1px;height:20px;background:#3a3b41}
+#toolbar .lbl{color:#9a9ba3;font-size:12px}
+/* ===== РАБОЧАЯ ОБЛАСТЬ ===== */
+#main{flex:1;display:flex;min-height:0}
+#canvas{flex:1;overflow:auto;display:flex;background:#101114;position:relative}
+#canvas.pan{cursor:grab}
+#canvas.panning{cursor:grabbing}
+#wrap{margin:auto;position:relative;box-shadow:0 8px 40px #000a}
+#stage{position:relative;transform-origin:0 0;overflow:hidden;background:#fff}
+#inner{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden}
+.o{position:absolute;border-style:solid;border-width:0;outline:none}
+.o.sel{outline:2px solid #f62e2d;outline-offset:1px}
+.o input,.o textarea,.o select{pointer-events:none;width:100%;height:100%;border:0;background:transparent;font:inherit;padding:0 8px;color:inherit}
+#gl,#cl,#mg{position:absolute;inset:0;pointer-events:none}
+#cl .v{position:absolute;top:0;bottom:0;width:1px;background:#4da3ff88}
+#cl .h{position:absolute;left:0;right:0;height:1px;background:#4da3ff88}
+#mg{border:24px dashed #ffb02e55}
+.gl-v{position:absolute;top:0;bottom:0;width:1px;background:#f62e2d99}
+.gl-h{position:absolute;left:0;right:0;height:1px;background:#f62e2d99}
+#rz{position:absolute;width:10px;height:10px;background:#f62e2d;border:1px solid #fff;cursor:nwse-resize;display:none;z-index:99}
+#rb{position:absolute;border:1px solid #4da3ff;background:#4da3ff22;display:none;pointer-events:none;z-index:98}
+/* ===== ПРАВАЯ ПАНЕЛЬ ===== */
+#right{width:280px;background:#1e1f24;border-left:1px solid #33343a;display:flex;flex-direction:column;min-height:0}
+#right h3{font-size:12px;text-transform:uppercase;color:#9a9ba3;padding:8px 10px 4px}
+#layerList{max-height:180px;overflow:auto;padding:0 6px 6px}
+.ly{padding:4px 8px;border-radius:5px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ly:hover{background:#2a2b31}
+.ly.act{background:#f62e2d33;outline:1px solid #f62e2d}
+#alignBar{display:none;gap:4px;padding:6px;flex-wrap:wrap}
+#insp{flex:1;overflow:auto;padding:6px 10px 20px}
+#insp h4{font-size:12px;color:#9a9ba3;margin:10px 0 4px;text-transform:uppercase}
+#insp .r{display:flex;align-items:center;gap:6px;margin:4px 0}
+#insp .r label{width:86px;color:#b9bac1;flex:none}
+#insp .r input,#insp .r select{flex:1;min-width:0}
+#insp .r input[type=color]{padding:1px;height:26px}
+/* ===== УВЕДОМЛЕНИЯ ===== */
+#toasts{position:fixed;right:14px;bottom:14px;display:flex;flex-direction:column;gap:8px;z-index:999}
+.toast{background:#26272c;border:1px solid #3a3b41;border-left:4px solid #2ecc71;border-radius:8px;padding:9px 14px;box-shadow:0 6px 24px #0008;animation:tin .18s ease-out;max-width:340px}
+.toast.err{border-left-color:#f62e2d}
+@keyframes tin{from{transform:translateY(8px);opacity:0}}
+</style>
+</head>
+<body>
+
+<!-- ===== ТУЛБАР ===== -->
+<header id="toolbar">
+  <button id="devD" class="on" title="Десктоп 1280×720">🖥 ПК</button>
+  <button id="devM" title="Телефон 390×844">📱 Телефон</button>
+  <span class="sep"></span>
+  <button id="zOut" title="Уменьшить">−</button><span class="lbl" id="zv">100%</span><button id="zIn" title="Увеличить">＋</button>
+  <button id="z100" title="Масштаб 100%">1:1</button>
+  <span class="sep"></span>
+  <span class="lbl">Сетка</span>
+  <select id="grid" title="Шаг сетки">
+    <option value="0">Без сетки</option><option value="5">5 px</option>
+    <option value="10">10 px</option><option value="20">20 px</option>
+  </select>
+  <button id="tCenter" title="Направляющие центра">✛ Центр</button>
+  <button id="tMargins" title="Безопасные поля">↔ Отступы</button>
+  <button id="tSnap" class="on" title="Привязка к сетке и направляющим">🧲 Привязка</button>
+  <button id="gV" title="Добавить вертикальную направляющую">┃＋</button>
+  <button id="gH" title="Добавить горизонтальную направляющую">━＋</button>
+  <button id="gC" title="Очистить направляющие">✕ линии</button>
+  <span class="sep"></span>
+  <button id="undo" title="Отменить (Ctrl+Z)">↶</button>
+  <button id="newP" title="Новый проект">🗑 Новый</button>
+  <span class="sep"></span>
+  <button id="addBox">+Бокс</button><button id="addText">+Текст</button><button id="addBtn">+Кнопка</button>
+  <button id="addInput">+Поле</button><button id="addImg">+Картинка</button><button id="addLink">+Ссылка</button>
+  <span class="sep"></span>
+  <button id="preview" title="Открыть предпросмотр">👁 Просмотр</button>
+  <button id="exportZip" title="Скачать ZIP (app.css, *.php, assets/img/)">📦 ZIP</button>
+  <button id="saveJ" title="Сохранить проект в JSON">💾 JSON</button>
+  <button id="openJ" title="Загрузить проект из JSON">📂 JSON</button>
+  <span class="sep"></span>
+  <span id="export-buttons" style="display:contents"></span>
+</header>
+
+<!-- ===== ХОЛСТ И ПАНЕЛИ ===== -->
+<div id="main">
+  <div id="canvas"><div id="wrap"><div id="stage">
+    <div id="inner"></div>
+    <div id="gl"></div><div id="cl"></div><div id="mg" style="display:none"></div>
+    <div id="rz"></div><div id="rb"></div>
+  </div></div></div>
+  <aside id="right">
+    <h3>Слои</h3>
+    <div id="layerList"></div>
+    <div id="alignBar">
+      <button data-al="left" title="По левому краю">⬅</button>
+      <button data-al="cx" title="По центру горизонтально">↔</button>
+      <button data-al="right" title="По правому краю">➡</button>
+      <button data-al="top" title="По верхнему краю">⬆</button>
+      <button data-al="cy" title="По центру вертикально">↕</button>
+      <button data-al="bottom" title="По нижнему краю">⬇</button>
+    </div>
+    <div id="insp"></div>
+  </aside>
+</div>
+
+<div id="toasts"></div>
+<input type="file" id="fJ" accept=".json,application/json" hidden>
+
+<script>
+'use strict';
+/* =========================================================
+   РЕДАКТОР ИС (MVP), пересборка от 17.10.2026.
+   Все зависимости локальны, работа офлайн гарантирована.
+   ========================================================= */
+
+/* ---------- 1. УТИЛИТЫ ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ident = s => (String(s).replace(/[^a-zA-Z0-9_]/g, '_').replace(/^_/, '') || 'f');
+const phpS = s => String(s).replace(/'/g, "\\'");
+// {{имя}} в тексте -> echo PHP-переменной (в режиме PHP)
+function phpText(t, php) {
+  const s = String(t ?? '');
+  if (!php) return esc(s);
+  return esc(s).replace(/\{\{\s*(\w+)\s*\}\}/g, (_, n) => `<?= htmlspecialchars($${ident(n)} ?? '', ENT_QUOTES) ?>`);
+}
+// Аккуратные уведомления вместо alert()
+function toast(msg, ok = true) {
+  const d = document.createElement('div');
+  d.className = 'toast' + (ok ? '' : ' err');
+  d.textContent = msg;
+  $('#toasts').appendChild(d);
+  setTimeout(() => d.remove(), 3200);
+}
+function dl(name, blob) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+const txt = (s, t = 'text/plain;charset=utf-8') => new Blob([s], { type: t });
+
+/* ---------- 2. МОДЕЛЬ ДАННЫХ (совместима с src/model.js) ---------- */
+function createProject() {
+  return { title: 'Untitled', slug: 'page', width: 1280, height: 720, mw: 390, mh: 844,
+           objs: [], forms: {}, nextId: 1, bg: { color: '#ffffff', img: '', imgM: '', size: 'cover' }, assets: {} };
+}
+function createObject(type, id) {
+  const base = { id, type, x: 40, y: 40, w: 100, h: 40, z: 0, bg: '#ffffff', br: 4, bw: 1, bc: '#dddddd', op: 1, form: null };
+  if (type === 'text')   return { ...base, text: 'Текст', fs: 16, fw: 400, fc: '#000000', ta: 'left', ws: 'normal' };
+  if (type === 'button') return { ...base, text: 'Кнопка', fs: 14, fw: 700, fc: '#ffffff', bg: '#3b82f6', b: { kind: 'submit', name: '', value: '', action: '' } };
+  if (type === 'link')   return { ...base, text: 'Ссылка', fs: 14, fw: 400, fc: '#3b82f6', href: 'page.php' };
+  if (type === 'input')  return { ...base, h: 40, f: { ftype: 'text', name: '', req: false, ph: '', auto: '', max: 0, opts: '' } };
+  if (type === 'image')  return { ...base, w: 200, h: 200, src: '', fit: 'cover', alt: '', b: { action: '' } };
+  return base; // box
+}
+// Приведение произвольного JSON к валидной странице (битый файл не ломает проект)
+function migratePage(p) {
+  const d = createProject();
+  const page = Object.assign(d, p || {});
+  page.bg = Object.assign(createProject().bg, page.bg || {});
+  page.objs = (Array.isArray(page.objs) ? page.objs : []).map(o => Object.assign(createObject(o.type || 'box', o.id), o));
+  page.forms = page.forms || {};
+  page.nextId = page.nextId || page.objs.length + 1;
+  return page;
+}
+function migrateProject(raw) {
+  if (!raw || typeof raw !== 'object') throw new Error('не объект');
+  let pages;
+  if (Array.isArray(raw.pages) && raw.pages.length) pages = raw.pages.map(migratePage);
+  else pages = [migratePage(raw)];
+  return { pages, cur: Math.min(raw.cur || 0, pages.length - 1), assets: raw.assets || {}, nextId: raw.nextId || 999 };
+}
+function freshProject() { return { pages: [migratePage(null)], cur: 0, assets: {}, nextId: 999 }; }
+
+/* ---------- 3. ХРАНЕНИЕ (совместима с src/store.js) ---------- */
+const STORAGE_KEY = 'pageConstructorProject';
+function storeSave() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(P)); return true; }
+  catch (e) { console.warn('Не удалось сохранить в localStorage:', e); return false; }
+}
+function storeLoad() {
+  try {
+    const data = localStorage.getItem(STORAGE_KEY);
+    if (!data) return null;
+    return migrateProject(JSON.parse(data));
+  } catch (e) { console.warn('Не удалось прочитать localStorage:', e); return null; }
+}
+
+/* ---------- 4. СОСТОЯНИЕ ---------- */
+let P = storeLoad() || freshProject();
+let sel = new Set();          // мультивыделение: набор id
+let hist = [];                // история отмены
+let zoom = 1, zoomSet = 0;
+let grid = 0, snapOn = true;
+let showCenter = false, showMargins = false;
+let guidesV = [], guidesH = [];
+let spaceDown = false, device = 'd';
+let saveTimer = 0;
+
+const pg = () => P.pages[P.cur];
+const dims = p => device === 'm' ? { w: p.mw || 390, h: p.mh || 844 } : { w: p.width, h: p.height };
+function pushHist() { hist.push(JSON.stringify(pg())); if (hist.length > 60) hist.shift(); }
+function scheduleSave() { clearTimeout(saveTimer); saveTimer = setTimeout(storeSave, 400); }
+function changed() { renderStage(); renderLayers(); scheduleSave(); }
+
+/* ---------- 5. CSS-ГЕНЕРАТОР (экспорт) ---------- */
+function assetUrl(o, embed, assets) {
+  if (!o.src) return '';
+  if (embed || o.src.startsWith('assets/')) return o.src;
+  const m = o.src.match(/^data:image\/(png|jpe?g|gif|webp|svg\+xml);/);
+  const ext = m ? (m[1] === 'jpeg' ? 'jpg' : m[1].replace('+xml', '')) : 'png';
+  const name = o.id + '.' + ext;
+  assets[name] = o.src;
+  return 'assets/img/' + name;
+}
+function decl(o, mode, embed, assets) {
+  const g = (mode === 'm' && o.m) ? o.m : o, d = [];
+  d.push(`left:${g.x}px`, `top:${g.y}px`, `width:${g.w}px`, `height:${g.h}px`, `z-index:${o.z}`);
+  d.push(`background-color:${o.bg}`);
+  d.push(o.bw > 0 ? `border:${o.bw}px solid ${o.bc}` : 'border-width:0');
+  d.push(`border-radius:${o.br}px`, `opacity:${o.op}`);
+  if (o.type === 'text' || o.type === 'button' || o.type === 'link') {
+    d.push(`color:${o.fc}`, `font-size:${o.fs}px`, `font-weight:${o.fw}`,
+      `display:flex`, `align-items:center`, `padding:0 8px`,
+      `justify-content:${o.ta === 'center' ? 'center' : o.ta === 'right' ? 'flex-end' : 'flex-start'}`,
+      `white-space:${o.ws || 'normal'}`);
+  }
+  if (o.type === 'image') {
+    const u = assetUrl(o, embed, assets);
+    if (u) d.push(`background-image:url('${u}')`, `background-position:center`, `background-size:${o.fit || 'cover'}`, `background-repeat:no-repeat`);
+  }
+  if (o.type === 'input') d.push(`font:inherit`, `padding:0 8px`, `color:#111`, `background-color:#fff`);
+  return d;
+}
+const exporters = {};
+exporters.cssPage = function (p, embed, assets) {
+  assets = assets || {};
+  const b = p.bg;
+  const bgD = img => img ? `url('${img}') center / ${b.size || 'cover'} no-repeat` : 'transparent';
+  let c = `*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}\n` +
+    `html,body{width:100%;height:100%;overflow:hidden}\n` +
+    `html{background:${b.color || '#b8312c'}}\n` +
+    `body{height:100dvh;display:grid;place-items:center;font-family:'Inter',sans-serif}\n` +
+    (b.img ? `body::before{content:'';position:fixed;inset:-60px;background:url('${b.img}') center / cover no-repeat;filter:blur(30px) brightness(.9);z-index:-1}\n` : '') +
+    `.stage{position:relative;overflow:hidden;background:${bgD(b.img)};width:min(100vw,calc(100dvh*${p.width}/${p.height}));height:min(100dvh,calc(100vw*${p.height}/${p.width}))}\n` +
+    `.stage-inner{position:absolute;left:0;top:0;width:${p.width}px;height:${p.height}px;overflow:hidden;transform-origin:0 0}\n` +
+    `.frm{display:contents}\n` +
+    `.o{position:absolute;font-family:inherit;outline:none;border-style:solid;border-width:0}\n` +
+    `a.o{text-decoration:none}\n` +
+    `input.o::placeholder,textarea.o::placeholder{color:inherit;opacity:.5}\n` +
+    `button.o,a.btn{cursor:pointer}\n` +
+    `button.o:hover,a.btn:hover{filter:brightness(1.08)}\n` +
+    `a.o:hover{text-decoration:underline}\n` +
+    `textarea.o{resize:none}\n`;
+  [...p.objs].sort((a, b2) => a.z - b2.z).forEach(o => { c += `.${o.id}{${decl(o, 'd', embed, assets).join(';')}}\n`; });
+  const mW = p.mw || 390, mH = p.mh || 844;
+  c += `@media (max-aspect-ratio:1/1){\n` +
+    (b.imgM ? `body::before{background-image:url('${b.imgM}')}\n` : '') +
+    `.stage{background:${bgD(b.imgM || b.img)};width:min(100vw,calc(100dvh*${mW}/${mH}));height:min(100dvh,calc(100vw*${mH}/${mW}))}\n` +
+    `.stage-inner{width:${mW}px;height:${mH}px}\n`;
+  [...p.objs].sort((a, b2) => a.z - b2.z).forEach(o => { c += `.${o.id}{${decl(o, 'm', embed, assets).join(';')}}\n`; });
+  return c + '}\n';
+};
+exporters.cssAll = function (embed, assets) {
+  assets = assets || {};
+  // Базовые правила берём из первой страницы, декорации объектов — из всех (id уникальны в рамках проекта)
+  const base = exporters.cssPage(P.pages[0], embed, assets).split('.frm{')[0];
+  let rest = '.frm{display:contents}\n';
+  P.pages.forEach(p => {
+    rest += `/* страница: ${p.slug} */\n`;
+    [...p.objs].sort((a, b) => a.z - b.z).forEach(o => { rest += `.${o.id}{${decl(o, 'd', embed, assets).join(';')}}\n`; });
+  });
+  return base + rest;
+};
+
+/* ---------- 6. ГЕНЕРАТОР ЭЛЕМЕНТОВ (теги восстановлены) ---------- */
+function elHTML(o, p, php, embed, assets) {
+  const cls = `o ${o.id}`, t = o.type;
+  if (t === 'box') return `<div class="${cls}"></div>`;
+  if (t === 'image' && o.b && o.b.action) return `<a class="${cls}" href="#" data-action="${esc(o.b.action)}" aria-label="${esc(o.alt || o.id)}"></a>`;
+  if (t === 'image') return `<div class="${cls}" role="img" aria-label="${esc(o.alt || o.id)}"></div>`;
+  if (t === 'text') return `<div class="${cls}">${phpText(o.text, php)}</div>`;
+  if (t === 'link') return `<a class="${cls}" href="${esc(o.href || '#')}">${phpText(o.text, php)}</a>`;
+  if (t === 'button') {
+    if (o.b && o.b.kind === 'link') return `<a class="${cls} btn" href="${esc(o.href || '#')}">${phpText(o.text, php)}</a>`;
+    const a = ((o.b && o.b.name) ? ` name="${esc(o.b.name)}"` : '') +
+              ((o.b && o.b.value) ? ` value="${esc(o.b.value)}"` : '') +
+              ((o.b && o.b.action) ? ` data-action="${esc(o.b.action)}"` : '');
+    return `<button class="${cls}" type="submit"${a}>${phpText(o.text, php)}</button>`;
+  }
+  // input
+  const f = o.f || {}, n = f.name || o.id, id = ident(n);
+  const at = ` name="${esc(n)}" id="${esc(id)}" aria-label="${esc(f.ph || n)}"` +
+             (f.req ? ' required' : '') +
+             (f.auto ? ` autocomplete="${esc(f.auto)}"` : '') +
+             (f.max ? ` maxlength="${esc(f.max)}"` : '');
+  const val = php ? `$${ident(n)} ?? ''` : '';
+  if (f.ftype === 'textarea') return `<textarea class="${cls}"${at}>${php ? `<?= htmlspecialchars(${val}, ENT_QUOTES) ?>` : ''}</textarea>`;
+  if (f.ftype === 'select') {
+    const opts = (f.opts || '').split(',').map(x => x.trim()).filter(Boolean)
+      .map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('');
+    return `<select class="${cls}"${at}>${opts}</select>`;
+  }
+  const v = (f.ftype === 'password' || f.ftype === 'file') ? '' : ` value="${php ? `<?= htmlspecialchars(${val}, ENT_QUOTES) ?>` : ''}"`;
+  return `<input class="${cls}" type="${esc(f.ftype || 'text')}"${at}${v}>`;
+}
+function pageInner(p, php, embed, assets) {
+  const forms = {};
+  p.objs.forEach(o => { if (o.form && (o.type === 'input' || o.type === 'button')) (forms[o.form] = forms[o.form] || []).push(o); });
+  const sorted = [...p.objs].sort((a, b) => a.z - b.z);
+  let h = '';
+  sorted.filter(o => !o.form || !forms[o.form]).forEach(o => { h += '        ' + elHTML(o, p, php, embed, assets) + '\n'; });
+  Object.keys(forms).forEach(id => {
+    const fm = p.forms[id] || { method: 'post', action: '' };
+    const M = fm.method === 'get' ? 'get' : 'post';
+    h += `        <form class="frm" method="${M}" action="${esc(fm.action || '')}">\n`;
+    if (php && M === 'post') h += `            <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf'] ?? '', ENT_QUOTES) ?>">\n`;
+    h += `            <input type="hidden" name="_form" value="${esc(id)}">\n`;
+    sorted.filter(o => o.form === id && forms[id].includes(o)).forEach(o => { h += '            ' + elHTML(o, p, php, embed, assets) + '\n'; });
+    h += `        </form>\n`;
+  });
+  return h;
+}
+
+/* ---------- 7. ЭКСПОРТ PHP ---------- */
+exporters.php = function (p, embed, assets) {
+  assets = assets || {};
+  const forms = {};
+  p.objs.forEach(o => { if (o.form && (o.type === 'input' || o.type === 'button')) (forms[o.form] = forms[o.form] || []).push(o); });
+  const ids = Object.keys(forms);
+  const vars = new Set();
+  p.objs.forEach(o => { (o.text || '').replace(/\{\{\s*(\w+)\s*\}\}/g, (_, n) => vars.add(n)); });
+  let h = `<?php\nsession_start();\nif (empty($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(16));\n`;
+  vars.forEach(v => { h += `$${ident(v)} = $${ident(v)} ?? '';\n`; });
+  ids.forEach(id => { h += `$error_${ident(id)} = '';\n`; });
+  ids.forEach(id => {
+    const fs = forms[id].filter(o => o.type === 'input');
+    const ev = '$error_' + ident(id);
+    const fm = p.forms[id] || { method: 'post' };
+    const M = fm.method === 'get' ? 'GET' : 'POST';
+    const SG = M === 'GET' ? '$_GET' : '$_POST';
+    h += `\nif ($_SERVER['REQUEST_METHOD'] === '${M}' && (${SG}['_form'] ?? '') === '${phpS(id)}') {\n`;
+    if (M === 'POST') h += `    if (!hash_equals($_SESSION['csrf'], (string)($_POST['csrf'] ?? ''))) { ${ev} = 'Сессия устарела'; } else {\n`;
+    else h += `    {\n`;
+    fs.filter(o => o.f.ftype !== 'file').forEach(o => {
+      const n = o.f.name || o.id;
+      h += `        $${ident(n)} = ${o.f.ftype === 'password' ? '' : 'trim('}(string)(${SG}['${phpS(n)}'] ?? '')${o.f.ftype === 'password' ? '' : ')'};\n`;
+    });
+    fs.filter(o => o.f.req && o.f.ftype !== 'file').forEach(o => {
+      const n = o.f.name || o.id;
+      h += `        if (${ev} === '' && $${ident(n)} === '') ${ev} = 'Заполните поле';\n`;
+    });
+    h += `        if (${ev} === '') { /* TODO: бэкенд */ }\n    }\n}\n`;
+  });
+  h += `?>\n<!doctype html>\n<html lang="ru">\n<head>\n<meta charset="utf-8">\n` +
+       `<meta name="viewport" content="width=device-width,initial-scale=1">\n` +
+       `<title>${esc(p.title)}</title>\n<link rel="stylesheet" href="app.css">\n</head>\n<body>\n` +
+       `<div class="stage">\n<div class="stage-inner">\n`;
+  h += pageInner(p, true, embed, assets);
+  return h + `</div>\n</div>\n</body>\n</html>\n`;
+};
+exporters.html = function (p, embed, assets) {
+  assets = assets || {};
+  const css = exporters.cssPage(p, embed, assets);
+  return `<!doctype html>\n<html lang="ru">\n<head>\n<meta charset="utf-8">\n` +
+    `<meta name="viewport" content="width=device-width,initial-scale=1">\n` +
+    `<title>${esc(p.title)}</title>\n<style>\n${css}</style>\n</head>\n<body>\n` +
+    `<div class="stage">\n<div class="stage-inner">\n` + pageInner(p, false, embed, assets) +
+    `</div>\n</div>\n</body>\n</html>\n`;
+};
+
+/* ---------- 8. МИНИМАЛЬНЫЙ ZIP-УПАКОВЩИК (офлайн, без CDN) ---------- */
+let CRC_T = null;
+function crc32(u8) {
+  if (!CRC_T) {
+    CRC_T = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); CRC_T[n] = c >>> 0; }
+  }
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < u8.length; i++) c = CRC_T[(c ^ u8[i]) & 255] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+const u16 = v => [v & 255, (v >> 8) & 255];
+const u32 = v => [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255];
+function makeZip(files) { // files: [{name, u8:Uint8Array}]
+  const enc = new TextEncoder(), chunks = [], cent = [];
+  let off = 0;
+  const dT = (12 << 11) | (30 << 5), dD = ((2026 - 1980) << 9) | (10 << 5) | 17;
+  files.forEach(f => {
+    const name = enc.encode(f.name), crc = crc32(f.u8), n = f.u8.length;
+    const head = new Uint8Array([].concat(u32(0x04034b50), u16(20), u16(0), u16(0), u16(dT), u16(dD), u32(crc), u32(n), u32(n), u16(name.length), u16(0)));
+    chunks.push(head, name, f.u8);
+    cent.push({ name, crc, n, off });
+    off += head.length + name.length + n;
+  });
+  const cd = []; let cdSize = 0;
+  cent.forEach(c => {
+    const h = new Uint8Array([].concat(u32(0x02014b50), u16(20), u16(20), u16(0), u16(0), u16(dT), u16(dD), u32(c.crc), u32(c.n), u32(c.n), u16(c.name.length), u16(0), u16(0), u16(0), u16(0), u32(0), u32(c.off)));
+    cd.push(h, c.name); cdSize += h.length + c.name.length;
+  });
+  const eocd = new Uint8Array([].concat(u32(0x06054b50), u16(0), u16(0), u16(cent.length), u16(cent.length), u32(cdSize), u32(off), u16(0)));
+  const all = new Uint8Array(off + cdSize + eocd.length);
+  let p = 0;
+  chunks.concat(cd, [eocd]).forEach(a => { all.set(a, p); p += a.length; });
+  return all;
+}
+const strU8 = s => new TextEncoder().encode(s);
+function dataUrlToU8(du) {
+  const b64 = du.split(',')[1], bin = atob(b64), arr = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  return arr;
+}
+
+/* ---------- 9. ОТРИСОВКА ХОЛСТА ---------- */
+function renderStage() {
+  const p = pg(), D = dims(p);
+  const stage = $('#stage'), wrap = $('#wrap'), inner = $('#inner');
+  stage.style.width = D.w + 'px'; stage.style.height = D.h + 'px';
+  stage.style.transform = `scale(${zoom})`;
+  stage.style.background = (p.bg.img ? `url('${p.bg.img}') center / ${p.bg.size || 'cover'} no-repeat, ` : '') + (p.bg.color || '#fff');
+  wrap.style.width = D.w * zoom + 'px'; wrap.style.height = D.h * zoom + 'px';
+  inner.style.backgroundImage = grid ? `linear-gradient(#00000014 1px,transparent 1px),linear-gradient(90deg,#00000014 1px,transparent 1px)` : '';
+  inner.style.backgroundSize = grid ? `${grid}px ${grid}px` : '';
+  inner.innerHTML = '';
+  [...p.objs].sort((a, b) => a.z - b.z).forEach(o => {
+    const el = document.createElement('div');
+    el.className = 'o' + (sel.has(o.id) ? ' sel' : '');
+    el.dataset.id = o.id;
+    el.style.cssText = decl(o, 'd', true, {}).join(';');
+    if (o.type === 'text' || o.type === 'button' || o.type === 'link') {
+      el.textContent = o.text || '';
+      if (o.type === 'link') el.style.cursor = 'pointer';
+    }
+    if (o.type === 'input') {
+      const tag = (o.f && o.f.ftype === 'textarea') ? 'textarea' : (o.f && o.f.ftype === 'select' ? 'select' : 'input');
+      const inp = document.createElement(tag);
+      if (tag === 'input') inp.type = (o.f && o.f.ftype) || 'text';
+      if (tag === 'select') (o.f.opts || '').split(',').map(x => x.trim()).filter(Boolean).forEach(x => { const op = document.createElement('option'); op.textContent = x; inp.appendChild(op); });
+      inp.placeholder = (o.f && o.f.ph) || '';
+      el.appendChild(inp);
+    }
+    inner.appendChild(el);
+  });
+  // направляющие и служебные оверлеи
+  const gl = $('#gl');
+  gl.innerHTML = guidesV.map(x => `<div class="gl-v" style="left:${x}px"></div>`).join('') +
+                 guidesH.map(y => `<div class="gl-h" style="top:${y}px"></div>`).join('');
+  const D2 = dims(p);
+  $('#cl').innerHTML = showCenter ? `<div class="v" style="left:${D2.w / 2}px"></div><div class="h" style="top:${D2.h / 2}px"></div>` : '';
+  $('#mg').style.display = showMargins ? 'block' : 'none';
+  updateHandle();
+  $('#zv').textContent = Math.round(zoom * 100) + '%';
+}
+function selObjs() { return pg().objs.filter(o => sel.has(o.id)); }
+function selBox() {
+  const list = selObjs();
+  if (!list.length) return null;
+  const x1 = Math.min(...list.map(o => o.x)), y1 = Math.min(...list.map(o => o.y));
+  const x2 = Math.max(...list.map(o => o.x + o.w)), y2 = Math.max(...list.map(o => o.y + o.h));
+  return { x: x1, y: y1, w: x2 - x1, h: y2 - y1 };
+}
+function updateHandle() {
+  const rz = $('#rz'), b = selBox();
+  if (!b || sel.size !== 1) { rz.style.display = 'none'; return; }
+  rz.style.display = 'block';
+  rz.style.left = (b.x + b.w - 5) + 'px'; rz.style.top = (b.y + b.h - 5) + 'px';
+}
+function renderLayers() {
+  const list = $('#layerList');
+  list.innerHTML = '';
+  [...pg().objs].sort((a, b) => b.z - a.z).forEach(o => {
+    const d = document.createElement('div');
+    d.className = 'ly' + (sel.has(o.id) ? ' act' : '');
+    d.dataset.id = o.id;
+    d.textContent = `${o.type} #${o.id}` + (o.text ? ' — ' + String(o.text).slice(0, 18) : '');
+    list.appendChild(d);
+  });
+  $('#alignBar').style.display = sel.size > 1 ? 'flex' : 'none';
+}
+function renderSel() { renderStage(); renderLayers(); renderInspector(); }
+
+/* ---------- 10. ИНСПЕКТОР ---------- */
+const row = (label, ctrl) => `<div class="r"><label>${label}</label>${ctrl}</div>`;
+const num = (k, v, min) => `<input type="number" data-k="${k}" value="${v}"${min !== undefined ? ` min="${min}"` : ''}>`;
+const clr = (k, v) => `<input type="color" data-k="${k}" value="${v}">`;
+const tx = (k, v) => `<input type="text" data-k="${k}" value="${esc(v)}">`;
+function renderInspector() {
+  const insp = $('#insp');
+  if (sel.size === 0) { insp.innerHTML = '<p style="color:#999;padding:20px">Выберите объект на холсте</p>'; return; }
+  if (sel.size > 1) { insp.innerHTML = `<h4>Выбрано объектов: ${sel.size}</h4><p style="color:#999">Кнопки выравнивания — над инспектором.</p>`; return; }
+  const o = selObjs()[0];
+  let h = `<h4>Позиция и размер</h4>` +
+    row('X', num('x', o.x)) + row('Y', num('y', o.y)) +
+    row('Ширина', num('w', o.w, 10)) + row('Высота', num('h', o.h, 10)) + row('Z-index', num('z', o.z));
+  h += `<h4>Стиль</h4>` + row('Фон', clr('bg', o.bg)) + row('Рамка', num('bw', o.bw, 0)) +
+       row('Цвет рамки', clr('bc', o.bc)) + row('Радиус', num('br', o.br, 0)) + row('Прозрачность', `<input type="number" data-k="op" step="0.1" min="0" max="1" value="${o.op}">`);
+  if (o.type === 'text' || o.type === 'button' || o.type === 'link') {
+    h += `<h4>Текст</h4>` + row('Содержимое', tx('text', o.text)) + row('Размер', num('fs', o.fs, 1)) +
+         row('Вес', `<select data-k="fw"><option ${o.fw === 400 ? 'selected' : ''}>400</option><option ${o.fw === 700 ? 'selected' : ''}>700</option></select>`) +
+         row('Цвет', clr('fc', o.fc)) +
+         row('Выравн.', `<select data-k="ta"><option value="left"${o.ta === 'left' ? ' selected' : ''}>слева</option><option value="center"${o.ta === 'center' ? ' selected' : ''}>центр</option><option value="right"${o.ta === 'right' ? ' selected' : ''}>справа</option></select>`);
+  }
+  if (o.type === 'link' || (o.type === 'button' && o.b && o.b.kind === 'link')) h += `<h4>Ссылка</h4>` + row('href (slug.php)', tx('href', o.href));
+  if (o.type === 'button') {
+    h += `<h4>Кнопка</h4>` +
+      row('Тип', `<select data-k="b.kind"><option value="submit"${o.b.kind !== 'link' ? ' selected' : ''}>submit</option><option value="link"${o.b.kind === 'link' ? ' selected' : ''}>ссылка</option></select>`) +
+      row('name', tx('b.name', o.b.name)) + row('value', tx('b.value', o.b.value)) + row('data-action', tx('b.action', o.b.action));
+  }
+  if (o.type === 'image') {
+    h += `<h4>Картинка</h4>` + row('Файл', `<input type="file" id="imgFile" accept="image/*">`) +
+         row('fit', `<select data-k="fit"><option value="cover"${o.fit === 'cover' ? ' selected' : ''}>cover</option><option value="contain"${o.fit === 'contain' ? ' selected' : ''}>contain</option></select>`) +
+         row('alt', tx('alt', o.alt)) + row('action', tx('b.action', (o.b && o.b.action) || ''));
+  }
+  if (o.type === 'input') {
+    const f = o.f;
+    h += `<h4>Поле формы</h4>` +
+      row('Тип', `<select data-k="f.ftype"><option value="text"${f.ftype === 'text' ? ' selected' : ''}>text</option><option value="email"${f.ftype === 'email' ? ' selected' : ''}>email</option><option value="password"${f.ftype === 'password' ? ' selected' : ''}>password</option><option value="file"${f.ftype === 'file' ? ' selected' : ''}>file</option><option value="textarea"${f.ftype === 'textarea' ? ' selected' : ''}>textarea</option><option value="select"${f.ftype === 'select' ? ' selected' : ''}>select</option></select>`) +
+      row('name', tx('f.name', f.name)) + row('placeholder', tx('f.ph', f.ph)) +
+      row('Обязат.', `<input type="checkbox" data-k="f.req" ${f.req ? 'checked' : ''}>`) +
+      row('options', tx('f.opts', f.opts)) + row('maxlength', num('f.max', f.max || 0, 0));
+  }
+  // привязка к форме
+  const forms = Object.keys(pg().forms);
+  h += `<h4>Форма</h4>` + row('Привязка', `<select data-k="form"><option value="">— нет —</option>` +
+    forms.map(id => `<option value="${esc(id)}"${o.form === id ? ' selected' : ''}>${esc(id)}</option>`).join('') +
+    `<option value="__new">+ новая</option></select>`);
+  if (o.form && pg().forms[o.form]) {
+    const fm = pg().forms[o.form];
+    h += row('method', `<select data-k="formMethod"><option value="post"${fm.method !== 'get' ? ' selected' : ''}>POST</option><option value="get"${fm.method === 'get' ? ' selected' : ''}>GET</option></select>`) +
+         row('action', tx('formAction', fm.action || ''));
+  }
+  insp.innerHTML = h;
+}
+function setPath(o, k, v) {
+  if (k === 'formMethod') { pg().forms[o.form].method = v; return; }
+  if (k === 'formAction') { pg().forms[o.form].action = v; return; }
+  const parts = k.split('.');
+  let t = o;
+  while (parts.length > 1) t = t[parts.shift()] = t[parts[0]] ? t[parts[0]] : (t[parts[0]] = {});
+  t[parts[0]] = v;
+}
+$('#insp').addEventListener('input', e => {
+  const k = e.target.dataset.k;
+  if (!k || sel.size !== 1) return;
+  const o = selObjs()[0];
+  let v = e.target.value;
+  if (e.target.type === 'checkbox') v = e.target.checked;
+  else if (e.target.type === 'number') v = parseFloat(v) || 0;
+  pushHist(); setPath(o, k, v); changed();
+});
+$('#insp').addEventListener('change', e => {
+  if (e.target.id === 'imgFile') {
+    const f = e.target.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => { pushHist(); selObjs()[0].src = r.result; changed(); toast('Картинка загружена'); };
+    r.readAsDataURL(f);
+    return;
+  }
+  const k = e.target.dataset.k;
+  if (k === 'form' && sel.size === 1) {
+    const o = selObjs()[0];
+    pushHist();
+    if (e.target.value === '__new') {
+      const id = 'form' + (Object.keys(pg().forms).length + 1);
+      pg().forms[id] = { method: 'post', action: '' };
+      o.form = id;
+      toast('Создана форма ' + id);
+    } else o.form = e.target.value || null;
+    renderAll();
+  }
+});
+
+/* ---------- 11. МЫШЬ: выделение, драг, ресайз, резинка, панорама ---------- */
+function stageXY(e) {
+  const r = $('#inner').getBoundingClientRect();
+  return { x: (e.clientX - r.left) / zoom, y: (e.clientY - r.top) / zoom };
+}
+function snapV(v, axis, obj) {
+  if (!snapOn) return v;
+  let out = v;
+  if (grid > 0) out = Math.round(v / grid) * grid;
+  const gs = axis === 'x' ? guidesV : guidesH;
+  const p = pg(), D = dims(p), size = axis === 'x' ? obj.w : obj.h;
+  const cands = gs.concat([0, axis === 'x' ? D.w : D.h, (axis === 'x' ? D.w : D.h) / 2 - size / 2]);
+  for (const c of cands) if (Math.abs(out - c) < 6 / zoom) { out = c; break; }
+  return out;
+}
+let drag = null;
+$('#inner').addEventListener('pointerdown', e => {
+  if (spaceDown || e.button === 1) return; // панорама обрабатывается на #canvas
+  const t = e.target.closest('.o');
+  if (!t) {
+    if (!e.shiftKey) { sel = new Set(); renderSel(); }
+    startRubber(e);
+    return;
+  }
+  const id = t.dataset.id;
+  if (e.shiftKey) { sel.has(id) ? sel.delete(id) : sel.add(id); renderSel(); return; }
+  if (!sel.has(id)) { sel = new Set([id]); renderSel(); }
+  startDrag(e);
+});
+function startDrag(e) {
+  const p0 = stageXY(e), list = selObjs();
+  const orig = list.map(o => ({ o, x: o.x, y: o.y }));
+  let pushed = false;
+  $('#inner').setPointerCapture(e.pointerId);
+  const move = ev => {
+    const p1 = stageXY(ev);
+    if (!pushed) { pushHist(); pushed = true; }
+    const prim = orig[0];
+    const nx = snapV(prim.x + (p1.x - p0.x), 'x', prim.o);
+    const ny = snapV(prim.y + (p1.y - p0.y), 'y', prim.o);
+    const dx = nx - prim.x, dy = ny - prim.y;
+    orig.forEach(r => { r.o.x = r.x + dx; r.o.y = r.y + dy; });
+    renderStage();
+  };
+  const up = () => {
+    $('#inner').removeEventListener('pointermove', move);
+    $('#inner').removeEventListener('pointerup', up);
+    if (pushed) { renderInspector(); scheduleSave(); }
+  };
+  $('#inner').addEventListener('pointermove', move);
+  $('#inner').addEventListener('pointerup', up);
+}
+function startRubber(e) {
+  const p0 = stageXY(e), rb = $('#rb');
+  rb.style.display = 'block';
+  $('#inner').setPointerCapture(e.pointerId);
+  const move = ev => {
+    const p1 = stageXY(ev);
+    const x = Math.min(p0.x, p1.x), y = Math.min(p0.y, p1.y);
+    rb.style.left = x + 'px'; rb.style.top = y + 'px';
+    rb.style.width = Math.abs(p1.x - p0.x) + 'px'; rb.style.height = Math.abs(p1.y - p0.y) + 'px';
+    rb._box = { x, y, w: Math.abs(p1.x - p0.x), h: Math.abs(p1.y - p0.y) };
+  };
+  const up = () => {
+    $('#inner').removeEventListener('pointermove', move);
+    $('#inner').removeEventListener('pointerup', up);
+    rb.style.display = 'none';
+    const b = rb._box;
+    if (b && (b.w > 4 || b.h > 4)) {
+      sel = new Set(pg().objs.filter(o => o.x < b.x + b.w && o.x + o.w > b.x && o.y < b.y + b.h && o.y + o.h > b.y).map(o => o.id));
+      renderSel();
+    }
+  };
+  $('#inner').addEventListener('pointermove', move);
+  $('#inner').addEventListener('pointerup', up);
+}
+// ресайз за угловую ручку
+$('#rz').addEventListener('pointerdown', e => {
+  e.stopPropagation();
+  const o = selObjs()[0]; if (!o) return;
+  const p0 = stageXY(e), w0 = o.w, h0 = o.h;
+  pushHist();
+  $('#stage').setPointerCapture(e.pointerId);
+  const move = ev => {
+    const p1 = stageXY(ev);
+    o.w = Math.max(10, snapV(w0 + (p1.x - p0.x), 'x', o));
+    o.h = Math.max(10, snapV(h0 + (p1.y - p0.y), 'y', o));
+    renderStage();
+  };
+  const up = () => {
+    $('#stage').removeEventListener('pointermove', move);
+    $('#stage').removeEventListener('pointerup', up);
+    renderInspector(); scheduleSave();
+  };
+  $('#stage').addEventListener('pointermove', move);
+  $('#stage').addEventListener('pointerup', up);
+});
+// панорамирование: Space + перетаскивание (курсор grab/grabbing)
+$('#canvas').addEventListener('pointerdown', e => {
+  if (!spaceDown && e.button !== 1) return;
+  e.preventDefault();
+  const c = $('#canvas'), sl = c.scrollLeft, st = c.scrollTop, x0 = e.clientX, y0 = e.clientY;
+  c.classList.add('panning');
+  const move = ev => { c.scrollLeft = sl - (ev.clientX - x0); c.scrollTop = st - (ev.clientY - y0); };
+  const up = () => { c.classList.remove('panning'); window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); };
+  window.addEventListener('pointermove', move);
+  window.addEventListener('pointerup', up);
+});
+// слои: клик / shift+клик
+$('#layerList').addEventListener('click', e => {
+  const d = e.target.closest('.ly'); if (!d) return;
+  const id = d.dataset.id;
+  if (e.shiftKey) { sel.has(id) ? sel.delete(id) : sel.add(id); }
+  else sel = new Set([id]);
+  renderSel();
+});
+// выравнивание мультивыделения
+$('#alignBar').addEventListener('click', e => {
+  const al = e.target.dataset.al; if (!al || sel.size < 2) return;
+  pushHist();
+  const b = selBox();
+  selObjs().forEach(o => {
+    if (al === 'left') o.x = b.x;
+    if (al === 'right') o.x = b.x + b.w - o.w;
+    if (al === 'cx') o.x = b.x + (b.w - o.w) / 2;
+    if (al === 'top') o.y = b.y;
+    if (al === 'bottom') o.y = b.y + b.h - o.h;
+    if (al === 'cy') o.y = b.y + (b.h - o.h) / 2;
+  });
+  changed(); renderInspector();
+  toast('Выровнено: ' + al);
+});
+
+/* ---------- 12. КЛАВИАТУРА ---------- */
+window.addEventListener('keydown', e => {
+  const tag = (e.target.tagName || '').toLowerCase();
+  if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+  if (e.code === 'Space') { spaceDown = true; $('#canvas').classList.add('pan'); e.preventDefault(); return; }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { undo(); e.preventDefault(); return; }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd') { duplicate(); e.preventDefault(); return; }
+  if (e.key === 'Delete' || e.key === 'Backspace') { if (sel.size) { pushHist(); pg().objs = pg().objs.filter(o => !sel.has(o.id)); sel.clear(); renderAll(); } return; }
+  const step = e.shiftKey ? 10 : 1;
+  const mv = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
+  if (mv && sel.size) { pushHist(); selObjs().forEach(o => { o.x += mv[0]; o.y += mv[1]; }); changed(); e.preventDefault(); }
+});
+window.addEventListener('keyup', e => {
+  if (e.code === 'Space') { spaceDown = false; $('#canvas').classList.remove('pan'); }
+});
+function undo() {
+  if (!hist.length) { toast('Отменять нечего', false); return; }
+  const snap = JSON.parse(hist.pop());
+  const cur = pg();
+  cur.objs = snap.objs; cur.forms = snap.forms;
+  sel = new Set([...sel].filter(id => cur.objs.some(o => o.id === id)));
+  renderAll(); toast('Отменено');
+}
+function duplicate() {
+  if (!sel.size) return;
+  pushHist();
+  const copies = selObjs().map(o => {
+    const c = JSON.parse(JSON.stringify(o));
+    c.id = 'o' + (pg().nextId = (pg().nextId || 1) + 1);
+    c.x += 16; c.y += 16; c.z += 1;
+    pg().objs.push(c);
+    return c.id;
+  });
+  sel = new Set(copies);
+  renderAll(); toast('Дублировано: ' + copies.length);
+}
+
+/* ---------- 13. ЗУМ ---------- */
+function setZoom(z, cx, cy) {
+  const c = $('#canvas'), w = $('#wrap'), r = w.getBoundingClientRect();
+  if (cx === undefined) { const cr = c.getBoundingClientRect(); cx = cr.left + cr.width / 2; cy = cr.top + cr.height / 2; }
+  const mx = (cx - r.left) / zoom, my = (cy - r.top) / zoom;
+  zoomSet = z ? Math.max(.1, Math.min(4, z)) : 0;
+  if (!zoomSet) { // вписать в экран
+    const cr2 = c.getBoundingClientRect();
+    const D = dims(pg());
+    zoomSet = Math.min((cr2.width - 40) / D.w, (cr2.height - 40) / D.h);
+  }
+  zoom = zoomSet;
+  renderStage();
+  const r2 = w.getBoundingClientRect();
+  c.scrollLeft += r2.left + mx * zoom - cx;
+  c.scrollTop += r2.top + my * zoom - cy;
+}
+$('#zIn').onclick = () => setZoom(zoom * 1.25);
+$('#zOut').onclick = () => setZoom(zoom / 1.25);
+$('#zv').onclick = () => setZoom(0);
+$('#z100').onclick = () => setZoom(1);
+
+/* ---------- 14. ТУЛБАР: режимы, сетка, направляющие, объекты ---------- */
+$('#devD').onclick = () => { device = 'd'; $('#devD').classList.add('on'); $('#devM').classList.remove('on'); setZoom(0); };
+$('#devM').onclick = () => { device = 'm'; $('#devM').classList.add('on'); $('#devD').classList.remove('on'); setZoom(0); };
+$('#grid').onchange = e => { grid = parseFloat(e.target.value) || 0; renderStage(); };
+$('#tSnap').onclick = e => { snapOn = !snapOn; e.target.classList.toggle('on', snapOn); };
+$('#tCenter').onclick = e => { showCenter = !showCenter; e.target.classList.toggle('on', showCenter); renderStage(); };
+$('#tMargins').onclick = e => { showMargins = !showMargins; e.target.classList.toggle('on', showMargins); renderStage(); };
+$('#gV').onclick = () => { const c = $('#canvas').getBoundingClientRect(), s = $('#inner').getBoundingClientRect(); guidesV.push(Math.round((c.left + c.width / 2 - s.left) / zoom)); renderStage(); toast('Вертикальная направляющая добавлена'); };
+$('#gH').onclick = () => { const c = $('#canvas').getBoundingClientRect(), s = $('#inner').getBoundingClientRect(); guidesH.push(Math.round((c.top + c.height / 2 - s.top) / zoom)); renderStage(); toast('Горизонтальная направляющая добавлена'); };
+$('#gC').onclick = () => { guidesV = []; guidesH = []; renderStage(); toast('Направляющие очищены'); };
+$('#undo').onclick = undo;
+$('#newP').onclick = () => {
+  if (!confirm('Создать новый проект? Текущий будет заменён.')) return;
+  P = freshProject(); sel = new Set(); hist = []; renderAll(); storeSave(); toast('Создан новый проект');
+};
+function addObj(type) {
+  pushHist();
+  const p = pg(), D = dims(p);
+  const o = createObject(type, 'o' + (p.nextId = (p.nextId || 1) + 1));
+  o.x = Math.round(D.w / 2 - o.w / 2); o.y = Math.round(D.h / 2 - o.h / 2);
+  p.objs.push(o);
+  sel = new Set([o.id]);
+  renderAll(); toast('Добавлен объект: ' + type);
+}
+$('#addBox').onclick = () => addObj('box');
+$('#addText').onclick = () => addObj('text');
+$('#addBtn').onclick = () => addObj('button');
+$('#addInput').onclick = () => addObj('input');
+$('#addImg').onclick = () => addObj('image');
+$('#addLink').onclick = () => addObj('link');
+
+/* ---------- 15. JSON: сохранение и безопасная загрузка ---------- */
+$('#saveJ').onclick = () => {
+  dl('project.json', txt(JSON.stringify(P, null, 2), 'application/json'));
+  toast('Проект сохранён в project.json');
+};
+$('#openJ').onclick = () => $('#fJ').click();
+$('#fJ').onchange = e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  f.text().then(t => {
+    try {
+      const proj = migrateProject(JSON.parse(t)); // валидация: битый файл не ломает текущий проект
+      P = proj; sel = new Set(); hist = [];
+      renderAll(); storeSave();
+      toast('Проект успешно загружен');
+    } catch (x) {
+      toast('Ошибка: файл не является корректным JSON проекта. Текущий проект не изменён.', false);
+    }
+  });
+  e.target.value = '';
+};
+
+/* ---------- 16. ЭКСПОРТ HTML / CSS / PHP ---------- */
+function addExpBtn(id, label, title, fn) {
+  const b = document.createElement('button');
+  b.id = id; b.textContent = label; b.title = title; b.onclick = fn;
+  $('#export-buttons').appendChild(b);
+}
+addExpBtn('expH', '📄 HTML', 'Экспортировать HTML текущей страницы', () => {
+  const p = pg();
+  dl(p.slug + '.html', txt(exporters.html(p, true, {}), 'text/html'));
+  toast('HTML экспортирован');
+});
+addExpBtn('expC', '🎨 CSS', 'Экспортировать CSS текущей страницы', () => {
+  const p = pg();
+  dl(p.slug + '.css', txt(exporters.cssPage(p, true, {}), 'text/css'));
+  toast('CSS экспортирован');
+});
+addExpBtn('expP', '🐘 PHP', 'Экспортировать PHP текущей страницы', () => {
+  const p = pg();
+  dl(p.slug + '.php', txt(exporters.php(p, true, {}), 'application/x-httpd-php'));
+  toast('PHP экспортирован');
+});
+
+/* ---------- 17. ZIP-ЭКСПОРТ (полностью офлайн) ---------- */
+$('#exportZip').onclick = () => {
+  try {
+    const assets = {};
+    const files = [];
+    files.push({ name: 'app.css', u8: strU8(exporters.cssAll(false, assets)) });
+    P.pages.forEach(p => { files.push({ name: p.slug + '.php', u8: strU8(exporters.php(p, false, assets)) }); });
+    Object.entries(assets).forEach(([name, du]) => { files.push({ name: 'assets/img/' + name, u8: dataUrlToU8(du) }); });
+    files.push({ name: 'README.txt', u8: strU8('Проект собран редактором ИС (MVP), 17.10.2026.\nФайлы: app.css, *.php, assets/img/. Работает офлайн.\n') });
+    dl(pg().slug + '-project.zip', new Blob([makeZip(files)], { type: 'application/zip' }));
+    toast('Проект экспортирован в ZIP: ' + files.length + ' файл(ов)');
+  } catch (x) {
+    toast('Ошибка сборки ZIP: ' + x.message, false);
+  }
+};
+
+/* ---------- 18. ПРЕДПРОСМОТР С НАВИГАЦИЕЙ МЕЖДУ СТРАНИЦАМИ ---------- */
+$('#preview').onclick = () => {
+  const w = window.open('', '_blank');
+  if (!w) { toast('Браузер заблокировал окно предпросмотра', false); return; }
+  const css = exporters.cssAll(true, {});
+  const sections = P.pages.map(p => {
+    const D = { w: p.width, h: p.height };
+    return `<section class="pv" data-slug="${esc(p.slug)}" style="display:${p === pg() ? 'block' : 'none'}">` +
+      `<div class="stage" style="width:auto;height:auto;background:none">` +
+      `<div class="stage-inner" style="position:relative;width:${D.w}px;height:${D.h}px;transform:none;background:${p.bg.color || '#fff'}">` +
+      pageInner(p, false, true, {}) + `</div></div></section>`;
+  }).join('\n');
+  const nav = `document.addEventListener('click',function(e){var a=e.target.closest('a[href]');if(!a)return;` +
+    `var m=a.getAttribute('href').match(/^([a-z0-9_-]+)\\.php$/i);if(!m)return;e.preventDefault();` +
+    `var t=document.querySelector('.pv[data-slug="'+m[1]+'"]');if(t){document.querySelectorAll('.pv').forEach(function(s){s.style.display='none'});t.style.display='block';window.scrollTo(0,0);}});`;
+  w.document.write(`<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>${esc(pg().title)} — просмотр</title>` +
+    `<style>${css}\nhtml,body{height:auto;overflow:auto;background:#111;display:block}\n.stage{width:auto!important;height:auto!important;margin:0 auto}\n</style></head>` +
+    `<body>${sections}<script>${nav}<\/script></body></html>`);
+  w.document.close();
+  toast('Предпросмотр открыт в новом окне');
+};
+
+/* ---------- 19. СТАРТ ---------- */
+function renderAll() { renderStage(); renderLayers(); renderInspector(); }
+renderAll();
+setZoom(0);
+</script>
+</body>
+</html>
