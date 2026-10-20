@@ -1,7 +1,8 @@
 <?php
 declare(strict_types=1);
+session_start();
 
-require_once dirname(__DIR__) . '/src/Auth.php';
+require_once __DIR__ . '/../src/Auth.php';
 
 if (!Auth::check()) {
     header('Location: index.php');
@@ -9,21 +10,22 @@ if (!Auth::check()) {
 }
 
 $role = (string)($_SESSION['user_role'] ?? '');
+$user = Auth::user();
+
+// Редирект на главную страницу роли
 $destinations = [
-    'admin' => 'admin/index.php',
-    'applicant' => 'lk/index.php',
-    'abiturient' => 'lk/index.php',
-    'operator' => 'op/index.php',
+    'admin'     => 'admin/index.php',
+    'applicant' => 'lk/lk.php',
+    'operator'  => 'op/index.php',
     'secretary' => 'sec/rating.php',
 ];
 
-// Показываем только те страницы, которые реально существуют
-$destinations = array_filter($destinations, fn(string $p): bool => is_file(__DIR__ . '/' . $p));
-
-if (!isset($destinations[$role])) {
-    http_response_code(403);
-    exit('Для вашей роли пока не настроена главная страница.');
+// Если файл существует — редиректим
+if (isset($destinations[$role]) && is_file(__DIR__ . '/' . $destinations[$role])) {
+    header('Location: ' . $destinations[$role]);
+    exit;
 }
 
-header('Location: ' . $destinations[$role]);
+// Иначе — показываем единый личный кабинет
+header('Location: profile.php');
 exit;

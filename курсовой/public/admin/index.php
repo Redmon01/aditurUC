@@ -43,7 +43,7 @@ function admin_e(string $value): string
 
     <div class="admin-content">
         <nav class="admin-menu" aria-label="Меню администратора">
-            <a class="admin-button admin-button--active" href="index.php">Личный кабинет</a>
+            <a class="admin-button admin-button--active" href="../profile.php">Личный кабинет</a>
             <a class="admin-button" href="backup.php">Создать бэкап</a>
             <a class="admin-button" href="users.php">Пользователи</a>
             <a class="admin-button" href="database.php">Работа с БД</a>

@@ -5,7 +5,7 @@ declare(strict_types=1);
 define('DB_HOST',     'localhost');
 define('DB_NAME',     'abiturient_db');
 define('DB_USER',     'root');           // замените на своего пользователя
-define('DB_PASS',     '');               // для XAMPP обычно пустой
+define('DB_PASS',     'password');               // для XAMPP обычно пустой
 define('DB_CHARSET',  'utf8mb4');
 
 // ===== Ключ шифрования AES-256-GCM для паспорта и СНИЛС =====

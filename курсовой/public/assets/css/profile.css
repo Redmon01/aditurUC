@@ -1,0 +1,310 @@
+/* ===== Стили личного кабинета (единая система с main.css) ===== */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+html { background: #f7dcc0; }
+body { height: 100dvh; display: grid; place-items: center; font-family: 'Inter', sans-serif; }
+body::before { content: ''; position: fixed; inset: -60px; background: url('../img/bg.png') center / cover no-repeat; filter: blur(30px) brightness(.9); z-index: -1; }
+
+.stage {
+    position: relative;
+    container-type: size;
+    overflow: hidden;
+    background: url('../img/bg.png') center / cover no-repeat, #f7dcc0;
+    width: min(100vw, calc(100dvh * 16 / 9));
+    height: min(100dvh, calc(100vw * 9 / 16));
+}
+
+.stage-inner {
+    position: absolute;
+    left: 0; top: 0;
+    width: 100%; height: 100%;
+    overflow: hidden;
+}
+
+.o { position: absolute; font-family: inherit; outline: none; border-style: solid; border-width: 0; }
+a.o { text-decoration: none; }
+button.o, a.o { cursor: pointer; }
+button.o:hover, a.o:hover { filter: brightness(1.08); }
+
+/* ===== Шапка ===== */
+.profile-header {
+    left: 15%; top: 8%;
+    width: 70%; height: 10%;
+    z-index: 10;
+    background: #F1DAB4;
+    border: max(1px, 0.15cqw) solid #BC3531;
+    border-radius: 0.6cqw;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 1.5cqw;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.profile-header__left {
+    display: flex;
+    align-items: center;
+    gap: 1cqw;
+}
+
+.profile-header__avatar {
+    width: 3cqw; height: 3cqw;
+    border-radius: 50%;
+    background: #BC3531;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5cqw;
+    font-weight: 700;
+}
+
+.profile-header__title {
+    font-size: 1.8cqw;
+    font-weight: 700;
+    color: #BC3531;
+}
+
+.profile-header__right {
+    display: flex;
+    align-items: center;
+    gap: 1cqw;
+    font-size: 1.1cqw;
+    color: #5a3a2a;
+    text-align: right;
+}
+
+/* ===== Левая колонка ===== */
+.profile-btn-back {
+    left: 15%; top: 22%;
+    width: 18%; height: 5%;
+    z-index: 10;
+    background: linear-gradient(86deg, #A9201F 32%, #F62E2D 86%);
+    border: max(1px, 0.08cqw) solid #000;
+    border-radius: 0.5cqw;
+    box-shadow: inset 0 4px 4px rgba(0,0,0,.25);
+    color: #fff;
+    font-size: 1.1cqw;
+    font-weight: 700;
+    font-style: italic;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+}
+
+.profile-btn-anim {
+    left: 15%; top: 29%;
+    width: 18%; height: 5%;
+    z-index: 10;
+    background: linear-gradient(86deg, #A9201F 32%, #F62E2D 86%);
+    border: max(1px, 0.08cqw) solid #000;
+    border-radius: 0.5cqw;
+    box-shadow: inset 0 4px 4px rgba(0,0,0,.25);
+    color: #fff;
+    font-size: 1.1cqw;
+    font-weight: 700;
+    font-style: italic;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* ===== Центральная колонка ===== */
+.profile-greeting {
+    left: 35%; top: 22%;
+    width: 30%; height: 5%;
+    z-index: 10;
+    background: #F1DAB4;
+    border: max(1px, 0.12cqw) solid #BC3531;
+    border-radius: 0.5cqw;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4cqw;
+    font-weight: 700;
+    color: #BC3531;
+}
+
+.profile-field-name {
+    left: 35%; top: 29%;
+    width: 22%; height: 4%;
+    z-index: 10;
+    background: #F1DAB4;
+    border: max(1px, 0.12cqw) solid #BC3531;
+    border-radius: 0.4cqw;
+    padding: 0 1cqw;
+    font-size: 1.1cqw;
+    color: #000;
+}
+
+.profile-btn-name {
+    left: 58%; top: 29%;
+    width: 12%; height: 4%;
+    z-index: 10;
+    background: linear-gradient(86deg, #A9201F 32%, #F62E2D 86%);
+    border: max(1px, 0.08cqw) solid #000;
+    border-radius: 0.5cqw;
+    box-shadow: inset 0 4px 4px rgba(0,0,0,.25);
+    color: #fff;
+    font-size: 1.1cqw;
+    font-weight: 700;
+    font-style: italic;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.profile-field-email {
+    left: 35%; top: 35%;
+    width: 22%; height: 4%;
+    z-index: 10;
+    background: #F1DAB4;
+    border: max(1px, 0.12cqw) solid #BC3531;
+    border-radius: 0.4cqw;
+    padding: 0 1cqw;
+    font-size: 1.1cqw;
+    color: #000;
+}
+
+.profile-btn-email {
+    left: 58%; top: 35%;
+    width: 12%; height: 4%;
+    z-index: 10;
+    background: linear-gradient(86deg, #A9201F 32%, #F62E2D 86%);
+    border: max(1px, 0.08cqw) solid #000;
+    border-radius: 0.5cqw;
+    box-shadow: inset 0 4px 4px rgba(0,0,0,.25);
+    color: #fff;
+    font-size: 1.1cqw;
+    font-weight: 700;
+    font-style: italic;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.profile-field-pass1 {
+    left: 35%; top: 41%;
+    width: 22%; height: 4%;
+    z-index: 10;
+    background: #F1DAB4;
+    border: max(1px, 0.12cqw) solid #BC3531;
+    border-radius: 0.4cqw;
+    padding: 0 1cqw;
+    font-size: 1.1cqw;
+    color: #000;
+}
+
+.profile-btn-pass1 {
+    left: 58%; top: 41%;
+    width: 12%; height: 4%;
+    z-index: 10;
+    background: linear-gradient(86deg, #A9201F 32%, #F62E2D 86%);
+    border: max(1px, 0.08cqw) solid #000;
+    border-radius: 0.5cqw;
+    box-shadow: inset 0 4px 4px rgba(0,0,0,.25);
+    color: #fff;
+    font-size: 1.1cqw;
+    font-weight: 700;
+    font-style: italic;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.profile-field-pass2 {
+    left: 35%; top: 47%;
+    width: 22%; height: 4%;
+    z-index: 10;
+    background: #F1DAB4;
+    border: max(1px, 0.12cqw) solid #BC3531;
+    border-radius: 0.4cqw;
+    padding: 0 1cqw;
+    font-size: 1.1cqw;
+    color: #000;
+}
+
+.profile-btn-pass2 {
+    left: 58%; top: 47%;
+    width: 12%; height: 4%;
+    z-index: 10;
+    background: linear-gradient(86deg, #A9201F 32%, #F62E2D 86%);
+    border: max(1px, 0.08cqw) solid #000;
+    border-radius: 0.5cqw;
+    box-shadow: inset 0 4px 4px rgba(0,0,0,.25);
+    color: #fff;
+    font-size: 1.1cqw;
+    font-weight: 700;
+    font-style: italic;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* ===== Правая колонка ===== */
+.profile-photo-area {
+    left: 72%; top: 22%;
+    width: 13%; height: 12%;
+    z-index: 10;
+    background: #F1DAB4;
+    border: max(1px, 0.12cqw) dashed #BC3531;
+    border-radius: 0.5cqw;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #BC3531;
+    font-size: 1.1cqw;
+    font-style: italic;
+}
+
+.profile-btn-photo {
+    left: 72%; top: 36%;
+    width: 13%; height: 5%;
+    z-index: 10;
+    background: linear-gradient(86deg, #A9201F 32%, #F62E2D 86%);
+    border: max(1px, 0.08cqw) solid #000;
+    border-radius: 0.5cqw;
+    box-shadow: inset 0 4px 4px rgba(0,0,0,.25);
+    color: #fff;
+    font-size: 1.1cqw;
+    font-weight: 700;
+    font-style: italic;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* ===== Адаптив ===== */
+@media (max-aspect-ratio: 1/1) {
+    .stage {
+        width: min(100vw, calc(100dvh * 480 / 900));
+        height: min(100dvh, calc(100vw * 900 / 480));
+    }
+    .stage-inner { width: 480px; height: 900px; }
+    
+    .profile-header { left: 5%; top: 5%; width: 90%; height: 12%; }
+    .profile-header__avatar { width: 8cqw; height: 8cqw; font-size: 4cqw; }
+    .profile-header__title { font-size: 5cqw; }
+    .profile-header__right { font-size: 3.5cqw; }
+    
+    .profile-btn-back { left: 5%; top: 20%; width: 40%; height: 6%; font-size: 4cqw; }
+    .profile-btn-anim { left: 5%; top: 28%; width: 40%; height: 6%; font-size: 4cqw; }
+    
+    .profile-greeting { left: 5%; top: 36%; width: 90%; height: 8%; font-size: 4.5cqw; }
+    
+    .profile-field-name { left: 5%; top: 46%; width: 60%; height: 6%; font-size: 4cqw; }
+    .profile-btn-name { left: 67%; top: 46%; width: 28%; height: 6%; font-size: 4cqw; }
+    
+    .profile-field-email { left: 5%; top: 54%; width: 60%; height: 6%; font-size: 4cqw; }
+    .profile-btn-email { left: 67%; top: 54%; width: 28%; height: 6%; font-size: 4cqw; }
+    
+    .profile-field-pass1 { left: 5%; top: 62%; width: 60%; height: 6%; font-size: 4cqw; }
+    .profile-btn-pass1 { left: 67%; top: 62%; width: 28%; height: 6%; font-size: 4cqw; }
+    
+    .profile-field-pass2 { left: 5%; top: 70%; width: 60%; height: 6%; font-size: 4cqw; }
+    .profile-btn-pass2 { left: 67%; top: 70%; width: 28%; height: 6%; font-size: 4cqw; }
+    
+    .profile-photo-area { left: 5%; top: 78%; width: 90%; height: 10%; font-size: 4cqw; }
+    .profile-btn-photo { left: 5%; top: 90%; width: 90%; height: 6%; font-size: 4cqw; }
+}
