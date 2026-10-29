@@ -55,7 +55,7 @@ function admin_e(string $value): string
         </section>
 
         <nav class="admin-menu admin-menu--right" aria-label="Дополнительное меню">
-            <a class="admin-button admin-button--primary" href="users.php">Добавить<br>пользователя</a>
+            <a class="admin-button admin-button--primary" href="users.php?add=1">Добавить<br>пользователя</a>
             <a class="admin-button" href="analytics.php">Аналитика</a>
         </nav>
     </div>

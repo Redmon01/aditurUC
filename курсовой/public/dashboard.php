@@ -14,13 +14,10 @@ $user = Auth::user();
 
 // Редирект на главную страницу роли
 $destinations = [
-    'admin'     => 'admin/index.php',
-    'applicant' => 'lk/lk.php',
-    'operator'  => 'op/index.php',
-    'secretary' => 'sec/rating.php',
+    'admin' => 'admin/index.php',
 ];
 
-// Если файл существует — редиректим
+// Админ — в панель, остальные роли — в профиль
 if (isset($destinations[$role]) && is_file(__DIR__ . '/' . $destinations[$role])) {
     header('Location: ' . $destinations[$role]);
     exit;

@@ -12,7 +12,7 @@ class Auth
     public static function attempt(string $login, string $password): array
     {
         $user = db_fetch_one(
-            'SELECT * FROM users WHERE login = ? AND is_deleted = 0 LIMIT 1',
+            'SELECT * FROM users WHERE login = ? AND is_deleted = 0 AND is_active = 1 LIMIT 1',
             [$login]
         );
 

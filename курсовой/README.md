@@ -1,27 +1,25 @@
-# aditurUC — ИС «Абитуриент»
+# ИС «Абитуриент»
 
-## Структура
+Структура приведена к виду заданий КИМ 09.02.07-5-2027 (ГИА ДЭ БУ).
 
 ```
-config/config.php     настройки БД, ключ шифрования, параметры безопасности
-src/                  ядро: db.php, Auth.php, Crypto.php, Logger.php
-public/               корень веб-сервера (document root)
-  index.php           вход
-  register.php        регистрация абитуриента
-  forgot.php          восстановление пароля
-  dashboard.php       перенаправление по роли
-  logout.php          выход
-  captcha/            get.php, check.php + наборы картинок (set1…)
-  admin/              панель администратора
-  lk/                 личный кабинет абитуриента (pages/ — вкладки)
-  api/                API-заглушка (CSRF-токен, остальное 501)
-  assets/css|js|img   стили, скрипты, изображения
-tools/                служебное, не для публикации: test_db.php, editor.html
+db/abiturient_db.sql          текущая БД (дамп phpMyAdmin, 14 таблиц)
+db/notes.sql                  задание 5: таблица notes + тестовые записи
+config/config.php             параметры БД, ключ шифрования, безопасность, API_TEST_MODE
+src/                          ядро: db.php, Auth.php, Logger.php, Crypto.php
+public/                       задание 4: ИС (document root)
+  index.php  register.php  forgot.php  profile.php  dashboard.php  logout.php
+  captcha/                    капча
+  admin/                      панель администратора
+  assets/                     css, js, img (оформление без изменений)
+  api/notes.php               задание 5: GET /notes
+tests/notes.postman_collection.json   задание 5: коллекция с тестами (200, 500, JSON, 400)
+docs/api.md                   задание 6: документация API по шаблону Прил. 3
+docs/baglist.md               список известных багов
 ```
 
 ## Запуск
-
-1. В `config/config.php` укажите параметры БД и `CRYPTO_KEY` (`bin2hex(random_bytes(32))`).
-2. Направьте document root на папку `public/`
-   (или: `php -S localhost:8000 -t public`).
-3. Папку `tools/` на боевой сервер не выкладывайте.
+1. Импортировать `db/abiturient_db.sql`, затем `db/notes.sql` (phpMyAdmin или `mysql -u root -p < файл`)
+2. В `config/config.php` указать БД и `CRYPTO_KEY` (`bin2hex(random_bytes(32))`).
+3. `php -S localhost:8000 -t public`
+4. Postman: импортировать `tests/notes.postman_collection.json`, переменная `base_url`.

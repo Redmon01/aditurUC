@@ -1,0 +1,99 @@
+{
+  "info": {
+    "name": "ИС Абитуриент — API notes",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000"
+    }
+  ],
+  "item": [
+    {
+      "name": "200 — список заметок",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Статус 200', () => pm.response.to.have.status(200));",
+              "pm.test('Ответ — массив', () => pm.expect(pm.response.json()).to.be.an('array'));",
+              "pm.test('Формат даты ДД.ММ.ГГГГ', () => { const a = pm.response.json(); if (a.length) pm.expect(a[0].formatted_date).to.match(/^\\d{2}\\.\\d{2}\\.\\d{4}$/); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/notes.php"
+      }
+    },
+    {
+      "name": "500 — внутренняя ошибка",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Статус 500', () => pm.response.to.have.status(500));",
+              "pm.test('Есть поле error', () => pm.expect(pm.response.json()).to.have.property('error'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Test-Error",
+            "value": "1"
+          }
+        ],
+        "url": "{{base_url}}/api/notes.php"
+      }
+    },
+    {
+      "name": "JSON — валидность",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Content-Type JSON', () => pm.response.to.have.header('Content-Type', /application\\/json/));",
+              "pm.test('Тело парсится как JSON', () => pm.expect(() => pm.response.json()).to.not.throw());"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/notes.php"
+      }
+    },
+    {
+      "name": "400 — неверный параметр",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Статус 400', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/notes.php?user_id=abc"
+      }
+    }
+  ]
+}

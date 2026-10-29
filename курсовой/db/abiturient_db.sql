@@ -1,0 +1,796 @@
+-- phpMyAdmin SQL Dump
+-- version 5.2.1
+-- https://www.phpmyadmin.net/
+--
+-- Хост: 127.0.0.1
+-- Время создания: Окт 29 2026 г., 06:53
+-- Версия сервера: 10.4.32-MariaDB
+-- Версия PHP: 8.0.30
+
+SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
+START TRANSACTION;
+SET time_zone = "+00:00";
+
+
+/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
+/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
+/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
+/*!40101 SET NAMES utf8mb4 */;
+
+--
+-- База данных: `abiturient_db`
+--
+
+-- --------------------------------------------------------
+
+--
+-- Структура таблицы `achievements`
+--
+
+CREATE TABLE `achievements` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `applicant_id` int(10) UNSIGNED NOT NULL,
+  `type` enum('gpa_medal','volunteer','gto','olympiad','essay','other') NOT NULL DEFAULT 'other',
+  `description` varchar(500) NOT NULL,
+  `points` decimal(3,1) NOT NULL DEFAULT 0.0,
+  `document_ref` varchar(255) DEFAULT NULL,
+  `is_deleted` tinyint(1) NOT NULL DEFAULT 0,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Дамп данных таблицы `achievements`
+--
+
+INSERT INTO `achievements` (`id`, `applicant_id`, `type`, `description`, `points`, `document_ref`, `is_deleted`, `created_at`, `updated_at`) VALUES
+(1, 1, 'gpa_medal', 'Золотая медаль', 5.0, 'Медаль № 10234', 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(2, 1, 'gto', 'Знак ГТО (золото)', 2.0, '№ 55-123', 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(3, 2, 'olympiad', 'Победитель всерос. олимпиады по информатике', 10.0, 'ВОШ-2026-114', 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(4, 4, 'volunteer', 'Волонтёрство (150 часов)', 3.0, '№ 889', 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(5, 4, 'essay', 'Итоговое сочинение «отлично»', 2.0, NULL, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(6, 6, 'gto', 'Знак ГТО (серебро)', 4.0, '№ 55-456', 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(7, 8, 'gpa_medal', 'Золотая медаль', 5.0, 'Медаль № 10567', 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01');
+
+-- --------------------------------------------------------
+
+--
+-- Структура таблицы `applicants`
+--
+
+CREATE TABLE `applicants` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `last_name` varchar(100) NOT NULL,
+  `first_name` varchar(100) NOT NULL,
+  `patronymic` varchar(100) DEFAULT NULL,
+  `birth_date` date NOT NULL,
+  `gender` enum('М','Ж') DEFAULT 'М',
+  `passport_enc` varbinary(512) DEFAULT NULL,
+  `passport_series` varchar(10) DEFAULT NULL,
+  `passport_number` varchar(10) DEFAULT NULL,
+  `snils_enc` varbinary(256) DEFAULT NULL,
+  `snils` varchar(11) DEFAULT NULL,
+  `phone` varchar(20) DEFAULT NULL,
+  `email` varchar(100) DEFAULT NULL,
+  `address` varchar(255) DEFAULT NULL,
+  `citizenship` varchar(50) DEFAULT 'РФ',
+  `education_doc` varchar(100) DEFAULT NULL,
+  `education_year` year(4) DEFAULT NULL,
+  `gpa` decimal(4,2) DEFAULT NULL,
+  `user_id` int(10) UNSIGNED DEFAULT NULL,
+  `is_deleted` tinyint(1) NOT NULL DEFAULT 0,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Дамп данных таблицы `applicants`
+--
+
+INSERT INTO `applicants` (`id`, `last_name`, `first_name`, `patronymic`, `birth_date`, `gender`, `passport_enc`, `passport_series`, `passport_number`, `snils_enc`, `snils`, `phone`, `email`, `address`, `citizenship`, `education_doc`, `education_year`, `gpa`, `user_id`, `is_deleted`, `created_at`, `updated_at`) VALUES
+(1, 'Иванов', 'Иван', 'Иванович', '2008-03-15', 'М', NULL, '4512', '345678', NULL, '12345678901', '+7 912 000-00-01', 'ivanov@example.com', 'Москва, ул. Ленина, 10-5', 'РФ', 'Аттестат', '2026', 4.80, 4, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(2, 'Петрова', 'Анна', 'Сергеевна', '2008-07-22', 'Ж', NULL, '4513', '112233', NULL, '12345678902', '+7 912 000-00-02', 'petrova@example.com', 'Москва, пр. Мира, 25-114', 'РФ', 'Аттестат', '2026', 5.00, 5, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(3, 'Сидоров', 'Пётр', 'Алексеевич', '2007-11-05', 'М', NULL, '4510', '998877', NULL, '12345678903', '+7 912 000-00-03', 'sidorov@example.com', 'Казань, ул. Гагарина, 3-21', 'РФ', 'Аттестат', '2025', 4.20, 6, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(4, 'Кузнецова', 'Мария', 'Дмитриевна', '2008-01-30', 'Ж', NULL, '4514', '554433', NULL, '12345678904', '+7 912 000-00-04', 'kuznetsova@example.com', 'Москва, ул. Садовая, 7-1', 'РФ', 'Аттестат', '2026', 4.90, 7, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(5, 'Смирнов', 'Алексей', 'Олегович', '2008-05-12', 'М', NULL, '4515', '667788', NULL, '12345678905', '+7 912 000-00-05', 'smirnov@example.com', 'Тула, ул. Советская, 12-45', 'РФ', 'Аттестат', '2026', 3.90, 8, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(6, 'Васильева', 'Елена', 'Павловна', '2008-09-01', 'Ж', NULL, '4516', '332211', NULL, '12345678906', '+7 912 000-00-06', 'vasileva@example.com', 'Москва, ул. Полевая, 9-78', 'РФ', 'Аттестат', '2026', 4.60, 9, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(7, 'Орлов', 'Дмитрий', 'Максимович', '2007-12-19', 'М', NULL, '4517', '778899', NULL, '12345678907', '+7 912 000-00-07', 'orlov@example.com', 'Орёл, ул. Лесная, 1-12', 'РФ', 'Аттестат', '2025', 4.40, NULL, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(8, 'Николаева', 'София', 'Андреевна', '2008-02-14', 'Ж', NULL, '4518', '445566', NULL, '12345678908', '+7 912 000-00-08', 'nikolaeva@example.com', 'Москва, ул. Речная, 5-33', 'РФ', 'Аттестат', '2026', 4.70, NULL, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01');
+
+-- --------------------------------------------------------
+
+--
+-- Структура таблицы `applications`
+--
+
+CREATE TABLE `applications` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `applicant_id` int(10) UNSIGNED NOT NULL,
+  `registration_number` varchar(20) NOT NULL,
+  `status` enum('draft','submitted','verified','rejected','enrolled','withdrawn') NOT NULL DEFAULT 'draft',
+  `education_basis` enum('Бюджет','Контракт') NOT NULL DEFAULT 'Бюджет',
+  `submitted_at` datetime DEFAULT NULL,
+  `verified_at` datetime DEFAULT NULL,
+  `verified_by` int(10) UNSIGNED DEFAULT NULL,
+  `is_deleted` tinyint(1) NOT NULL DEFAULT 0,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Дамп данных таблицы `applications`
+--
+
+INSERT INTO `applications` (`id`, `applicant_id`, `registration_number`, `status`, `education_basis`, `submitted_at`, `verified_at`, `verified_by`, `is_deleted`, `created_at`, `updated_at`) VALUES
+(1, 1, '2026-0001', 'verified', 'Бюджет', '2026-06-20 10:15:00', '2026-06-21 09:00:00', 2, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(2, 2, '2026-0002', 'submitted', 'Бюджет', '2026-06-21 14:40:00', NULL, NULL, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(3, 3, '2026-0003', 'submitted', 'Контракт', '2026-06-22 11:05:00', NULL, NULL, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(4, 4, '2026-0004', 'verified', 'Бюджет', '2026-06-23 16:20:00', '2026-06-24 10:30:00', 2, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(5, 5, '2026-0005', 'draft', 'Бюджет', NULL, NULL, NULL, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(6, 6, '2026-0006', 'enrolled', 'Бюджет', '2026-06-24 09:00:00', '2026-06-25 12:00:00', 2, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(7, 7, '2026-0007', 'rejected', 'Бюджет', '2026-06-25 15:45:00', '2026-06-26 09:15:00', 2, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(8, 8, '2026-0008', 'submitted', 'Бюджет', '2026-06-26 13:10:00', NULL, NULL, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01');
+
+-- --------------------------------------------------------
+
+--
+-- Структура таблицы `application_directions`
+--
+
+CREATE TABLE `application_directions` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `application_id` int(10) UNSIGNED NOT NULL,
+  `direction_id` int(10) UNSIGNED NOT NULL,
+  `priority` tinyint(3) UNSIGNED NOT NULL DEFAULT 1,
+  `is_deleted` tinyint(1) NOT NULL DEFAULT 0,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Дамп данных таблицы `application_directions`
+--
+
+INSERT INTO `application_directions` (`id`, `application_id`, `direction_id`, `priority`, `is_deleted`, `created_at`, `updated_at`) VALUES
+(1, 1, 1, 1, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(2, 1, 3, 2, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(3, 2, 1, 1, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(4, 2, 2, 2, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(5, 2, 4, 3, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(6, 3, 6, 1, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(7, 4, 1, 1, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(8, 4, 5, 2, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(9, 5, 3, 1, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(10, 6, 2, 1, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(11, 7, 8, 1, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(12, 8, 1, 1, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(13, 8, 3, 2, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01');
+
+-- --------------------------------------------------------
+
+--
+-- Структура таблицы `consents`
+--
+
+CREATE TABLE `consents` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `application_id` int(10) UNSIGNED NOT NULL,
+  `direction_id` int(10) UNSIGNED NOT NULL,
+  `status` enum('pending','submitted','withdrawn') NOT NULL DEFAULT 'pending',
+  `submitted_at` datetime DEFAULT NULL,
+  `is_deleted` tinyint(1) NOT NULL DEFAULT 0,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Дамп данных таблицы `consents`
+--
+
+INSERT INTO `consents` (`id`, `application_id`, `direction_id`, `status`, `submitted_at`, `is_deleted`, `created_at`, `updated_at`) VALUES
+(1, 1, 1, 'submitted', '2026-07-10 12:00:00', 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(2, 2, 1, 'submitted', '2026-07-10 13:30:00', 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(3, 4, 1, 'submitted', '2026-07-11 09:20:00', 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(4, 6, 2, 'submitted', '2026-07-12 15:00:00', 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(5, 3, 6, 'submitted', '2026-07-12 16:40:00', 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(6, 8, 1, 'pending', NULL, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01');
+
+-- --------------------------------------------------------
+
+--
+-- Структура таблицы `directions`
+--
+
+CREATE TABLE `directions` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `code` varchar(20) NOT NULL,
+  `name` varchar(255) NOT NULL,
+  `faculty` varchar(100) NOT NULL,
+  `budget_places` int(10) UNSIGNED NOT NULL DEFAULT 0,
+  `contract_places` int(10) UNSIGNED NOT NULL DEFAULT 0,
+  `education_form` enum('Очная','Заочная','Очно-заочная') NOT NULL DEFAULT 'Очная',
+  `education_level` enum('Бакалавриат','Специалитет','Магистратура','Аспирантура') NOT NULL DEFAULT 'Бакалавриат',
+  `is_deleted` tinyint(1) NOT NULL DEFAULT 0,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Дамп данных таблицы `directions`
+--
+
+INSERT INTO `directions` (`id`, `code`, `name`, `faculty`, `budget_places`, `contract_places`, `education_form`, `education_level`, `is_deleted`, `created_at`, `updated_at`) VALUES
+(1, '09.03.01', 'Информатика и вычислительная техника', 'Институт ИТ', 25, 10, 'Очная', 'Бакалавриат', 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(2, '09.03.02', 'Информационные системы и технологии', 'Институт ИТ', 20, 15, 'Очная', 'Бакалавриат', 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(3, '09.03.03', 'Прикладная информатика', 'Институт ИТ', 30, 10, 'Очная', 'Бакалавриат', 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(4, '09.03.04', 'Программная инженерия', 'Институт ИТ', 25, 5, 'Очная', 'Бакалавриат', 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(5, '10.03.01', 'Информационная безопасность', 'Институт кибербезопасности', 20, 10, 'Очная', 'Бакалавриат', 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(6, '38.03.01', 'Экономика', 'Экономический факультет', 40, 20, 'Очная', 'Бакалавриат', 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(7, '38.03.02', 'Менеджмент', 'Экономический факультет', 35, 15, 'Очная', 'Бакалавриат', 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(8, '01.03.02', 'Прикладная математика и информатика', 'Физ-мат факультет', 30, 10, 'Очная', 'Бакалавриат', 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01');
+
+-- --------------------------------------------------------
+
+--
+-- Структура таблицы `documents`
+--
+
+CREATE TABLE `documents` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `applicant_id` int(10) UNSIGNED NOT NULL,
+  `type` enum('passport','snils','attestat','diploma','medical','photo','other') NOT NULL DEFAULT 'other',
+  `file_name` varchar(255) NOT NULL,
+  `file_path` varchar(500) NOT NULL,
+  `file_size` bigint(20) UNSIGNED DEFAULT 0,
+  `mime_type` varchar(50) DEFAULT NULL,
+  `status` enum('pending','verified','rejected') NOT NULL DEFAULT 'pending',
+  `comment` text DEFAULT NULL,
+  `verified_by` int(10) UNSIGNED DEFAULT NULL,
+  `verified_at` datetime DEFAULT NULL,
+  `is_deleted` tinyint(1) NOT NULL DEFAULT 0,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Дамп данных таблицы `documents`
+--
+
+INSERT INTO `documents` (`id`, `applicant_id`, `type`, `file_name`, `file_path`, `file_size`, `mime_type`, `status`, `comment`, `verified_by`, `verified_at`, `is_deleted`, `created_at`, `updated_at`) VALUES
+(1, 1, 'passport', 'passport_iv.pdf', 'uploads/documents/passport_iv.pdf', 245120, 'application/pdf', 'verified', NULL, 2, '2026-06-21 09:05:00', 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(2, 1, 'snils', 'snils_iv.pdf', 'uploads/documents/snils_iv.pdf', 118400, 'application/pdf', 'verified', NULL, 2, '2026-06-21 09:06:00', 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(3, 1, 'attestat', 'attestat_iv.pdf', 'uploads/documents/attestat_iv.pdf', 512300, 'application/pdf', 'verified', NULL, 2, '2026-06-21 09:08:00', 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(4, 1, 'photo', 'photo_iv.jpg', 'uploads/documents/photo_iv.jpg', 88120, 'image/jpeg', 'pending', NULL, NULL, NULL, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(5, 2, 'passport', 'passport_pa.pdf', 'uploads/documents/passport_pa.pdf', 240110, 'application/pdf', 'verified', NULL, 2, '2026-06-22 10:00:00', 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(6, 2, 'attestat', 'attestat_pa.pdf', 'uploads/documents/attestat_pa.pdf', 498700, 'application/pdf', 'verified', NULL, 2, '2026-06-22 10:05:00', 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(7, 3, 'passport', 'passport_sp.pdf', 'uploads/documents/passport_sp.pdf', 251900, 'application/pdf', 'verified', NULL, 2, '2026-06-23 09:30:00', 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(8, 3, 'attestat', 'attestat_sp.pdf', 'uploads/documents/attestat_sp.pdf', 470200, 'application/pdf', 'rejected', 'Нечитаемый скан', 2, '2026-06-23 09:35:00', 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(9, 4, 'passport', 'passport_km.pdf', 'uploads/documents/passport_km.pdf', 246800, 'application/pdf', 'verified', NULL, 2, '2026-06-24 10:35:00', 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(10, 4, 'attestat', 'attestat_km.pdf', 'uploads/documents/attestat_km.pdf', 505400, 'application/pdf', 'verified', NULL, 2, '2026-06-24 10:38:00', 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(11, 5, 'passport', 'passport_sa.pdf', 'uploads/documents/passport_sa.pdf', 238700, 'application/pdf', 'pending', NULL, NULL, NULL, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(12, 6, 'passport', 'passport_ve.pdf', 'uploads/documents/passport_ve.pdf', 244300, 'application/pdf', 'verified', NULL, 2, '2026-06-25 12:05:00', 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(13, 6, 'attestat', 'attestat_ve.pdf', 'uploads/documents/attestat_ve.pdf', 495100, 'application/pdf', 'verified', NULL, 2, '2026-06-25 12:08:00', 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(14, 8, 'passport', 'passport_ns.pdf', 'uploads/documents/passport_ns.pdf', 242600, 'application/pdf', 'verified', NULL, 2, '2026-06-27 10:00:00', 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(15, 8, 'attestat', 'attestat_ns.pdf', 'uploads/documents/attestat_ns.pdf', 501800, 'application/pdf', 'pending', NULL, NULL, NULL, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01');
+
+-- --------------------------------------------------------
+
+--
+-- Структура таблицы `exams`
+--
+
+CREATE TABLE `exams` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `name` varchar(255) NOT NULL,
+  `type` enum('ЕГЭ','Внутренний','ДВИ','Олимпиада') NOT NULL DEFAULT 'ЕГЭ',
+  `subject` varchar(100) DEFAULT NULL,
+  `max_score` int(10) UNSIGNED NOT NULL DEFAULT 100,
+  `min_score` int(10) UNSIGNED NOT NULL DEFAULT 0,
+  `is_deleted` tinyint(1) NOT NULL DEFAULT 0,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Дамп данных таблицы `exams`
+--
+
+INSERT INTO `exams` (`id`, `name`, `type`, `subject`, `max_score`, `min_score`, `is_deleted`, `created_at`, `updated_at`) VALUES
+(1, 'Математика (профиль)', 'ЕГЭ', 'Математика', 100, 39, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(2, 'Русский язык', 'ЕГЭ', 'Русский язык', 100, 40, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(3, 'Физика', 'ЕГЭ', 'Физика', 100, 39, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(4, 'Информатика и ИКТ', 'ЕГЭ', 'Информатика', 100, 44, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(5, 'Обществознание', 'ЕГЭ', 'Обществознание', 100, 45, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(6, 'Математика (внутренний)', 'Внутренний', 'Математика', 100, 40, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(7, 'Физика (внутренний)', 'Внутренний', 'Физика', 100, 40, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01');
+
+-- --------------------------------------------------------
+
+--
+-- Структура таблицы `logs`
+--
+
+CREATE TABLE `logs` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `user_id` int(10) UNSIGNED NOT NULL,
+  `action` varchar(50) NOT NULL,
+  `entity` varchar(50) NOT NULL,
+  `entity_id` int(10) UNSIGNED DEFAULT NULL,
+  `data_before` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`data_before`)),
+  `data_after` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`data_after`)),
+  `ip_address` varchar(45) DEFAULT NULL,
+  `user_agent` varchar(255) DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Дамп данных таблицы `logs`
+--
+
+INSERT INTO `logs` (`id`, `user_id`, `action`, `entity`, `entity_id`, `data_before`, `data_after`, `ip_address`, `user_agent`, `created_at`) VALUES
+(1, 1, 'login_success', 'users', 1, NULL, '{\"ip\":\"127.0.0.1\"}', '127.0.0.1', 'Mozilla/5.0', '2026-10-16 16:43:01'),
+(2, 2, 'create', 'applicants', 1, NULL, '{\"last_name\":\"Иванов\"}', '127.0.0.1', 'Mozilla/5.0', '2026-10-16 16:43:01'),
+(3, 2, 'update', 'applications', 1, '{\"status\":\"submitted\"}', '{\"status\":\"verified\"}', '127.0.0.1', 'Mozilla/5.0', '2026-10-16 16:43:01'),
+(4, 2, 'update', 'documents', 8, '{\"status\":\"pending\"}', '{\"status\":\"rejected\"}', '127.0.0.1', 'Mozilla/5.0', '2026-10-16 16:43:01'),
+(5, 3, 'create', 'orders', 1, NULL, '{\"order_number\":\"101-2026\"}', '127.0.0.1', 'Mozilla/5.0', '2026-10-16 16:43:01'),
+(6, 1, 'login_success', 'users', 1, '{\"ip\":\"::1\"}', NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:158.0) Gecko/20100101 Firefox/158.0', '2026-10-16 16:52:48'),
+(7, 1, 'logout', 'users', 1, NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:158.0) Gecko/20100101 Firefox/158.0', '2026-10-16 16:53:21'),
+(8, 2, 'login_success', 'users', 2, '{\"ip\":\"::1\"}', NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:158.0) Gecko/20100101 Firefox/158.0', '2026-10-16 16:53:48'),
+(9, 1, 'login_success', 'users', 1, '{\"ip\":\"::1\"}', NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0', '2026-10-29 12:43:43');
+
+-- --------------------------------------------------------
+
+--
+-- Структура таблицы `orders`
+--
+
+CREATE TABLE `orders` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `direction_id` int(10) UNSIGNED NOT NULL,
+  `order_number` varchar(50) NOT NULL,
+  `order_date` date NOT NULL,
+  `order_type` enum('Зачисление','Отчисление') NOT NULL DEFAULT 'Зачисление',
+  `education_basis` enum('Бюджет','Контракт') NOT NULL DEFAULT 'Бюджет',
+  `file_path` varchar(500) DEFAULT NULL,
+  `status` enum('draft','signed','published','cancelled') NOT NULL DEFAULT 'draft',
+  `created_by` int(10) UNSIGNED DEFAULT NULL,
+  `is_deleted` tinyint(1) NOT NULL DEFAULT 0,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Дамп данных таблицы `orders`
+--
+
+INSERT INTO `orders` (`id`, `direction_id`, `order_number`, `order_date`, `order_type`, `education_basis`, `file_path`, `status`, `created_by`, `is_deleted`, `created_at`, `updated_at`) VALUES
+(1, 2, '101-2026', '2026-07-28', 'Зачисление', 'Бюджет', 'uploads/orders/101-2026.pdf', 'published', 3, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(2, 1, '102-2026', '2026-08-01', 'Зачисление', 'Бюджет', NULL, 'draft', 3, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01');
+
+-- --------------------------------------------------------
+
+--
+-- Структура таблицы `rating_lists`
+--
+
+CREATE TABLE `rating_lists` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `direction_id` int(10) UNSIGNED NOT NULL,
+  `applicant_id` int(10) UNSIGNED NOT NULL,
+  `application_id` int(10) UNSIGNED NOT NULL,
+  `total_score` decimal(6,2) NOT NULL DEFAULT 0.00,
+  `rank_position` int(10) UNSIGNED NOT NULL DEFAULT 0,
+  `education_basis` enum('Бюджет','Контракт') NOT NULL DEFAULT 'Бюджет',
+  `enrollment_status` enum('recommended','enrolled','not_enrolled','reserve') NOT NULL DEFAULT 'recommended',
+  `calculated_at` datetime NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Дамп данных таблицы `rating_lists`
+--
+
+INSERT INTO `rating_lists` (`id`, `direction_id`, `applicant_id`, `application_id`, `total_score`, `rank_position`, `education_basis`, `enrollment_status`, `calculated_at`) VALUES
+(1, 1, 2, 2, 293.00, 1, 'Бюджет', 'recommended', '2026-07-15 10:00:00'),
+(2, 1, 1, 1, 282.00, 2, 'Бюджет', 'recommended', '2026-07-15 10:00:00'),
+(3, 1, 4, 4, 281.00, 3, 'Бюджет', 'recommended', '2026-07-15 10:00:00'),
+(4, 1, 8, 8, 271.00, 4, 'Бюджет', 'recommended', '2026-07-15 10:00:00'),
+(5, 2, 6, 6, 266.00, 1, 'Бюджет', 'enrolled', '2026-07-15 10:00:00'),
+(6, 3, 5, 5, 189.00, 1, 'Бюджет', 'reserve', '2026-07-15 10:00:00'),
+(7, 6, 3, 3, 215.00, 1, 'Контракт', 'recommended', '2026-07-15 10:00:00'),
+(8, 8, 7, 7, 233.00, 1, 'Бюджет', 'not_enrolled', '2026-07-15 10:00:00');
+
+-- --------------------------------------------------------
+
+--
+-- Структура таблицы `results`
+--
+
+CREATE TABLE `results` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `applicant_id` int(10) UNSIGNED NOT NULL,
+  `exam_id` int(10) UNSIGNED NOT NULL,
+  `score` int(10) UNSIGNED NOT NULL,
+  `exam_date` date DEFAULT NULL,
+  `document_ref` varchar(255) DEFAULT NULL,
+  `is_deleted` tinyint(1) NOT NULL DEFAULT 0,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Дамп данных таблицы `results`
+--
+
+INSERT INTO `results` (`id`, `applicant_id`, `exam_id`, `score`, `exam_date`, `document_ref`, `is_deleted`, `created_at`, `updated_at`) VALUES
+(1, 1, 1, 88, '2026-06-01', NULL, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(2, 1, 2, 92, '2026-06-01', NULL, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(3, 1, 4, 95, '2026-06-01', NULL, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(4, 2, 1, 95, '2026-06-01', NULL, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(5, 2, 2, 98, '2026-06-01', NULL, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(6, 2, 4, 90, '2026-06-01', NULL, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(7, 3, 1, 70, '2026-06-02', NULL, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(8, 3, 2, 80, '2026-06-02', NULL, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(9, 3, 3, 65, '2026-06-02', NULL, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(10, 4, 1, 90, '2026-06-01', NULL, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(11, 4, 2, 87, '2026-06-01', NULL, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(12, 4, 4, 99, '2026-06-01', NULL, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(13, 5, 1, 60, '2026-06-03', NULL, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(14, 5, 2, 74, '2026-06-03', NULL, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(15, 5, 3, 55, '2026-06-03', NULL, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(16, 6, 1, 84, '2026-06-01', NULL, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(17, 6, 2, 90, '2026-06-01', NULL, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(18, 6, 4, 88, '2026-06-01', NULL, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(19, 7, 1, 78, '2026-06-04', NULL, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(20, 7, 2, 85, '2026-06-04', NULL, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(21, 7, 5, 70, '2026-06-04', NULL, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(22, 8, 1, 92, '2026-06-01', NULL, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(23, 8, 2, 89, '2026-06-01', NULL, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(24, 8, 4, 85, '2026-06-01', NULL, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01');
+
+-- --------------------------------------------------------
+
+--
+-- Структура таблицы `templates`
+--
+
+CREATE TABLE `templates` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `name` varchar(150) NOT NULL,
+  `type` enum('receipt','exam_sheet','rating_list','order','other') NOT NULL DEFAULT 'other',
+  `content` longtext NOT NULL,
+  `variables` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`variables`)),
+  `is_active` tinyint(1) NOT NULL DEFAULT 1,
+  `is_deleted` tinyint(1) NOT NULL DEFAULT 0,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Дамп данных таблицы `templates`
+--
+
+INSERT INTO `templates` (`id`, `name`, `type`, `content`, `variables`, `is_active`, `is_deleted`, `created_at`, `updated_at`) VALUES
+(1, 'Расписка о приёме документов', 'receipt', '<html><body><h1>Расписка №{{registration_number}}</h1><p>Приняты документы от: {{full_name}}</p><p>Дата: {{created_at}}</p><p>Документы: {{documents_list}}</p><p>Подпись оператора: ______</p></body></html>', '[\"registration_number\",\"full_name\",\"created_at\",\"documents_list\"]', 1, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(2, 'Экзаменационный лист', 'exam_sheet', '<html><body><h1>Экзаменационный лист</h1><p>{{full_name}}</p><p>Направление: {{direction_name}}</p><table border=\"1\"><tr><th>Предмет</th><th>Балл</th></tr>{{#results}}<tr><td>{{exam_name}}</td><td>{{score}}</td></tr>{{/results}}</table><p>Итого: {{total_score}}</p></body></html>', '[\"full_name\",\"direction_name\",\"results\",\"total_score\"]', 1, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(3, 'Конкурсный список', 'rating_list', '<html><body><h1>Конкурсный список</h1><p>{{direction_code}} {{direction_name}}</p><table border=\"1\"><tr><th>№</th><th>ФИО</th><th>Баллы</th><th>Согласие</th></tr>{{#applicants}}<tr><td>{{rank}}</td><td>{{full_name}}</td><td>{{total_score}}</td><td>{{consent}}</td></tr>{{/applicants}}</table></body></html>', '[\"direction_code\",\"direction_name\",\"applicants\"]', 1, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(4, 'Приказ о зачислении', 'order', '<html><body><h1>ПРИКАЗ №{{order_number}}</h1><p>О зачислении на {{direction_code}} {{direction_name}} от {{order_date}}</p><table border=\"1\"><tr><th>№</th><th>ФИО</th><th>Баллы</th></tr>{{#enrolled}}<tr><td>{{rank}}</td><td>{{full_name}}</td><td>{{total_score}}</td></tr>{{/enrolled}}</table><p>Ректор: ______</p></body></html>', '[\"order_number\",\"direction_code\",\"direction_name\",\"order_date\",\"enrolled\"]', 1, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01');
+
+-- --------------------------------------------------------
+
+--
+-- Структура таблицы `users`
+--
+
+CREATE TABLE `users` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `login` varchar(50) NOT NULL,
+  `password_hash` varchar(255) NOT NULL,
+  `role` enum('applicant','operator','secretary','admin') NOT NULL DEFAULT 'operator',
+  `full_name` varchar(150) DEFAULT NULL,
+  `email` varchar(100) DEFAULT NULL,
+  `phone` varchar(20) DEFAULT NULL,
+  `totp_secret` varchar(64) DEFAULT NULL,
+  `totp_enabled` tinyint(1) NOT NULL DEFAULT 0,
+  `failed_attempts` int(10) UNSIGNED NOT NULL DEFAULT 0,
+  `locked_until` datetime DEFAULT NULL,
+  `password_changed_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `is_deletable` tinyint(1) NOT NULL DEFAULT 1,
+  `is_active` tinyint(1) NOT NULL DEFAULT 1,
+  `is_deleted` tinyint(1) NOT NULL DEFAULT 0,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Дамп данных таблицы `users`
+--
+
+INSERT INTO `users` (`id`, `login`, `password_hash`, `role`, `full_name`, `email`, `phone`, `totp_secret`, `totp_enabled`, `failed_attempts`, `locked_until`, `password_changed_at`, `is_deletable`, `is_active`, `is_deleted`, `created_at`, `updated_at`) VALUES
+(1, 'admin', '$argon2id$v=19$m=65536,t=4,p=1$cE16aWs4MUFtL2hoOFlmMA$uvPMxcJ5uzkLp+45Aifq29RN0yG+R+9nwhSyJauOGKs', 'admin', 'Администратор системы', 'admin@university.ru', NULL, NULL, 0, 0, NULL, '2026-10-16 16:46:45', 0, 1, 0, '2026-10-16 16:43:00', '2026-10-16 16:46:45'),
+(2, 'operator1', '$argon2id$v=19$m=65536,t=4,p=1$ZTllRUh5UU02SnlNWVBkdw$OXL91+yZS8xzR9FBK+WJNqUeQ8dUBHG7Hz5erksEm4I', 'operator', 'Иванова Мария Петровна', 'ivanova@university.ru', NULL, NULL, 0, 0, NULL, '2026-10-16 16:46:45', 1, 1, 0, '2026-10-16 16:43:00', '2026-10-16 16:46:45'),
+(3, 'secretary1', '$argon2id$v=19$m=65536,t=4,p=1$aFRkVnJFSXFQSThFMVRidA$A46zDx4CIViU1tDWLYDFG1SxKMzkMNc9nUWq5EoekdU', 'secretary', 'Петров Сергей Иванович', 'petrov@university.ru', NULL, NULL, 0, 0, NULL, '2026-10-16 16:46:45', 1, 1, 0, '2026-10-16 16:43:00', '2026-10-16 16:46:45'),
+(4, 'ivanov', '$argon2id$v=19$m=65536,t=4,p=1$WE9FUEEyamh2dGI3eEdpZw$qrEBZiVwvn12V3mX23C5NrKWiSRMbJHhk/66vnU2yDs', 'applicant', 'Иванов Иван Иванович', 'ivanov@example.com', '+7 912 000-00-01', NULL, 0, 0, NULL, '2026-10-16 16:46:46', 1, 1, 0, '2026-10-16 16:43:01', '2026-10-16 16:46:46'),
+(5, 'petrova', '$argon2id$v=19$m=65536,t=4,p=1$d3YzblpTeUNwYWpUM1dRcA$dYK7CdtOWWbP10t2nrxSYp/5xptGBKT7nwjRMQjYnX8', 'applicant', 'Петрова Анна Сергеевна', 'petrova@example.com', '+7 912 000-00-02', NULL, 0, 0, NULL, '2026-10-16 16:46:46', 1, 1, 0, '2026-10-16 16:43:01', '2026-10-16 16:46:46'),
+(6, 'sidorov', '$argon2id$v=19$m=65536,t=4,p=1$VEdiNGRoQlNnSVEvVG9taA$MBSHx8FkPfMtI8IoOAbaW2PYZJ+3Kac5WtbRdDKu9yQ', 'applicant', 'Сидоров Пётр Алексеевич', 'sidorov@example.com', '+7 912 000-00-03', NULL, 0, 0, NULL, '2026-10-16 16:46:46', 1, 1, 0, '2026-10-16 16:43:01', '2026-10-16 16:46:46'),
+(7, 'kuznetsova', '$argon2id$v=19$m=65536,t=4,p=1$U1MvbTNFRVpzZEZMZGFPVA$hJHmFziG2jQ6eio+oR/sH5wGiGAvygAKCT9JYEX2m/Y', 'applicant', 'Кузнецова Мария Дмитриевна', 'kuznetsova@example.com', '+7 912 000-00-04', NULL, 0, 0, NULL, '2026-10-16 16:46:46', 1, 1, 0, '2026-10-16 16:43:01', '2026-10-16 16:46:46'),
+(8, 'smirnov', '$argon2id$v=19$m=65536,t=4,p=1$ZGxubkJpeEg5TUJoRDA4Yg$aMBT71dOZhvAxBJEvTdXbQtQ274rDmaT5C4DN+wgAjE', 'applicant', 'Смирнов Алексей Олегович', 'smirnov@example.com', '+7 912 000-00-05', NULL, 0, 0, NULL, '2026-10-16 16:46:46', 1, 1, 0, '2026-10-16 16:43:01', '2026-10-16 16:46:46'),
+(9, 'vasileva', '$argon2id$v=19$m=65536,t=4,p=1$clNQWFJIT3FZdUc3Y2ZKZQ$XX30N+PO2qasR2V2bKC7vSsnE0JKeehDqzcekUyBUGE', 'applicant', 'Васильева Елена Павловна', 'vasileva@example.com', '+7 912 000-00-06', NULL, 0, 0, NULL, '2026-10-16 16:46:47', 1, 1, 0, '2026-10-16 16:43:01', '2026-10-16 16:46:47');
+
+--
+-- Индексы сохранённых таблиц
+--
+
+--
+-- Индексы таблицы `achievements`
+--
+ALTER TABLE `achievements`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `applicant_id` (`applicant_id`);
+
+--
+-- Индексы таблицы `applicants`
+--
+ALTER TABLE `applicants`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_applicants_user` (`user_id`);
+
+--
+-- Индексы таблицы `applications`
+--
+ALTER TABLE `applications`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `registration_number` (`registration_number`),
+  ADD KEY `applicant_id` (`applicant_id`),
+  ADD KEY `verified_by` (`verified_by`),
+  ADD KEY `idx_applications_status` (`status`);
+
+--
+-- Индексы таблицы `application_directions`
+--
+ALTER TABLE `application_directions`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uk_app_dir_priority` (`application_id`,`priority`),
+  ADD KEY `direction_id` (`direction_id`);
+
+--
+-- Индексы таблицы `consents`
+--
+ALTER TABLE `consents`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uk_consent_app_dir` (`application_id`,`direction_id`),
+  ADD KEY `direction_id` (`direction_id`);
+
+--
+-- Индексы таблицы `directions`
+--
+ALTER TABLE `directions`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `code` (`code`);
+
+--
+-- Индексы таблицы `documents`
+--
+ALTER TABLE `documents`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `applicant_id` (`applicant_id`),
+  ADD KEY `verified_by` (`verified_by`),
+  ADD KEY `idx_documents_status` (`status`);
+
+--
+-- Индексы таблицы `exams`
+--
+ALTER TABLE `exams`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Индексы таблицы `logs`
+--
+ALTER TABLE `logs`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `user_id` (`user_id`),
+  ADD KEY `idx_logs_entity` (`entity`,`entity_id`);
+
+--
+-- Индексы таблицы `orders`
+--
+ALTER TABLE `orders`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `order_number` (`order_number`),
+  ADD KEY `direction_id` (`direction_id`),
+  ADD KEY `created_by` (`created_by`);
+
+--
+-- Индексы таблицы `rating_lists`
+--
+ALTER TABLE `rating_lists`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uk_rating_dir_app` (`direction_id`,`applicant_id`),
+  ADD KEY `applicant_id` (`applicant_id`),
+  ADD KEY `application_id` (`application_id`);
+
+--
+-- Индексы таблицы `results`
+--
+ALTER TABLE `results`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uk_applicant_exam` (`applicant_id`,`exam_id`),
+  ADD KEY `exam_id` (`exam_id`);
+
+--
+-- Индексы таблицы `templates`
+--
+ALTER TABLE `templates`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Индексы таблицы `users`
+--
+ALTER TABLE `users`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `login` (`login`),
+  ADD KEY `idx_users_role` (`role`);
+
+--
+-- AUTO_INCREMENT для сохранённых таблиц
+--
+
+--
+-- AUTO_INCREMENT для таблицы `achievements`
+--
+ALTER TABLE `achievements`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
+
+--
+-- AUTO_INCREMENT для таблицы `applicants`
+--
+ALTER TABLE `applicants`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
+
+--
+-- AUTO_INCREMENT для таблицы `applications`
+--
+ALTER TABLE `applications`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
+
+--
+-- AUTO_INCREMENT для таблицы `application_directions`
+--
+ALTER TABLE `application_directions`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=14;
+
+--
+-- AUTO_INCREMENT для таблицы `consents`
+--
+ALTER TABLE `consents`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+
+--
+-- AUTO_INCREMENT для таблицы `directions`
+--
+ALTER TABLE `directions`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
+
+--
+-- AUTO_INCREMENT для таблицы `documents`
+--
+ALTER TABLE `documents`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=16;
+
+--
+-- AUTO_INCREMENT для таблицы `exams`
+--
+ALTER TABLE `exams`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
+
+--
+-- AUTO_INCREMENT для таблицы `logs`
+--
+ALTER TABLE `logs`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
+
+--
+-- AUTO_INCREMENT для таблицы `orders`
+--
+ALTER TABLE `orders`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+
+--
+-- AUTO_INCREMENT для таблицы `rating_lists`
+--
+ALTER TABLE `rating_lists`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
+
+--
+-- AUTO_INCREMENT для таблицы `results`
+--
+ALTER TABLE `results`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=25;
+
+--
+-- AUTO_INCREMENT для таблицы `templates`
+--
+ALTER TABLE `templates`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+
+--
+-- AUTO_INCREMENT для таблицы `users`
+--
+ALTER TABLE `users`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
+
+--
+-- Ограничения внешнего ключа сохраненных таблиц
+--
+
+--
+-- Ограничения внешнего ключа таблицы `achievements`
+--
+ALTER TABLE `achievements`
+  ADD CONSTRAINT `achievements_ibfk_1` FOREIGN KEY (`applicant_id`) REFERENCES `applicants` (`id`) ON DELETE CASCADE;
+
+--
+-- Ограничения внешнего ключа таблицы `applicants`
+--
+ALTER TABLE `applicants`
+  ADD CONSTRAINT `applicants_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL;
+
+--
+-- Ограничения внешнего ключа таблицы `applications`
+--
+ALTER TABLE `applications`
+  ADD CONSTRAINT `applications_ibfk_1` FOREIGN KEY (`applicant_id`) REFERENCES `applicants` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `applications_ibfk_2` FOREIGN KEY (`verified_by`) REFERENCES `users` (`id`) ON DELETE SET NULL;
+
+--
+-- Ограничения внешнего ключа таблицы `application_directions`
+--
+ALTER TABLE `application_directions`
+  ADD CONSTRAINT `application_directions_ibfk_1` FOREIGN KEY (`application_id`) REFERENCES `applications` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `application_directions_ibfk_2` FOREIGN KEY (`direction_id`) REFERENCES `directions` (`id`) ON DELETE CASCADE;
+
+--
+-- Ограничения внешнего ключа таблицы `consents`
+--
+ALTER TABLE `consents`
+  ADD CONSTRAINT `consents_ibfk_1` FOREIGN KEY (`application_id`) REFERENCES `applications` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `consents_ibfk_2` FOREIGN KEY (`direction_id`) REFERENCES `directions` (`id`) ON DELETE CASCADE;
+
+--
+-- Ограничения внешнего ключа таблицы `documents`
+--
+ALTER TABLE `documents`
+  ADD CONSTRAINT `documents_ibfk_1` FOREIGN KEY (`applicant_id`) REFERENCES `applicants` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `documents_ibfk_2` FOREIGN KEY (`verified_by`) REFERENCES `users` (`id`) ON DELETE SET NULL;
+
+--
+-- Ограничения внешнего ключа таблицы `logs`
+--
+ALTER TABLE `logs`
+  ADD CONSTRAINT `logs_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
+
+--
+-- Ограничения внешнего ключа таблицы `orders`
+--
+ALTER TABLE `orders`
+  ADD CONSTRAINT `orders_ibfk_1` FOREIGN KEY (`direction_id`) REFERENCES `directions` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `orders_ibfk_2` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`) ON DELETE SET NULL;
+
+--
+-- Ограничения внешнего ключа таблицы `rating_lists`
+--
+ALTER TABLE `rating_lists`
+  ADD CONSTRAINT `rating_lists_ibfk_1` FOREIGN KEY (`direction_id`) REFERENCES `directions` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `rating_lists_ibfk_2` FOREIGN KEY (`applicant_id`) REFERENCES `applicants` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `rating_lists_ibfk_3` FOREIGN KEY (`application_id`) REFERENCES `applications` (`id`) ON DELETE CASCADE;
+
+--
+-- Ограничения внешнего ключа таблицы `results`
+--
+ALTER TABLE `results`
+  ADD CONSTRAINT `results_ibfk_1` FOREIGN KEY (`applicant_id`) REFERENCES `applicants` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `results_ibfk_2` FOREIGN KEY (`exam_id`) REFERENCES `exams` (`id`) ON DELETE CASCADE;
+COMMIT;
+
+/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
+/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
+/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
