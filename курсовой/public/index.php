@@ -13,6 +13,15 @@ function e(string $s): string
     return htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
 }
 
+$roles = [
+    'applicant' => ['title' => 'Абитуриент',               'hint' => 'подача заявления',   'icon' => '🎓'],
+    'operator'  => ['title' => 'Оператор',                 'hint' => 'приёмная комиссия',  'icon' => '🖊'],
+    'secretary' => ['title' => 'Ответственный секретарь',  'hint' => 'конкурсные списки',  'icon' => '📋'],
+    'admin'     => ['title' => 'Администратор',            'hint' => 'управление системой','icon' => '⚙'],
+];
+$selectedRole = (string)($_POST['role'] ?? '');
+if (!isset($roles[$selectedRole])) $selectedRole = '';
+
 $error_login_form = '';
 $captcha_required = ((int)($_SESSION['login_fails'] ?? 0)) >= 1;
 
@@ -24,6 +33,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['_form'] ?? '') === 'login_
         $password = (string)($_POST['password'] ?? '');
         $login    = trim((string)($_POST['login'] ?? ''));
 
+        // Роль обязательна: без выбора роли войти нельзя
+        if ($selectedRole === '') $error_login_form = 'Выберите роль';
+
         if ($error_login_form === '' && $password === '') $error_login_form = 'Заполните поле «Пароль»';
         if ($error_login_form === '' && $login === '')    $error_login_form = 'Заполните поле «Логин»';
 
@@ -33,7 +45,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['_form'] ?? '') === 'login_
             } else {
                 unset($_SESSION['captcha_passed']);
 
-                $result = Auth::attempt($login, $password);
+                // Выбранная роль должна совпадать с ролью учётной записи
+                $acc = db_fetch_one(
+                    'SELECT role FROM users WHERE login = ? AND is_deleted = 0 AND is_active = 1 LIMIT 1',
+                    [$login]
+                );
+                if ($acc && $acc['role'] !== $selectedRole) {
+                    $result = ['ok' => false, 'error' => 'Неверный логин, пароль или роль', 'user' => null];
+                } else {
+                    $result = Auth::attempt($login, $password);
+                }
                 if ($result['ok']) {
                     $_SESSION['login_fails'] = 0;
                     header('Location: dashboard.php');
@@ -79,6 +100,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['_form'] ?? '') === 'login_
     text-decoration:none;border-radius:.4cqw;margin:.2cqw 0;
     transition:background .18s,color .18s,transform .18s;
 }
+.o12{white-space:nowrap!important}
+.role-dropdown__item{width:100%;border:0;background:none;text-align:left;font-family:inherit;cursor:pointer}
+.role-dropdown__item.is-selected{background:rgba(188,53,49,.18);box-shadow:inset 0 0 0 max(1px,.1cqw) #BC3531}
 .role-dropdown__item:hover{
     background:linear-gradient(86deg,#A9201F 32%,#F62E2D 86%);color:#fff;
     transform:translateX(2px);
@@ -118,28 +142,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['_form'] ?? '') === 'login_
         <button class="o o10" type="button" id="roleToggle" aria-label="Выбор роли"></button>
 
         <div class="o o11"></div>
-        <a class="o o12" href="#" id="roleLink">Сменить роль</a>
+        <a class="o o12" href="#" id="roleLink"><?= $selectedRole !== '' ? 'Роль: ' . e($roles[$selectedRole]['title']) . '' : 'Выберите роль' ?></a>
         <div class="o o13"></div>
 
         <div class="role-dropdown" id="roleDropdown" aria-hidden="true">
             <div class="role-dropdown__title">Выберите роль</div>
-            <a class="role-dropdown__item" href="register.php?role=applicant">
-                🎓 Абитуриент<small>подача заявления</small>
-            </a>
-            <a class="role-dropdown__item" href="dashboard.php?role=operator">
-                🖊 Оператор<small>приёмная комиссия</small>
-            </a>
-            <a class="role-dropdown__item" href="dashboard.php?role=secretary">
-                📋 Ответственный секретарь<small>конкурсные списки</small>
-            </a>
-            <a class="role-dropdown__item" href="dashboard.php?role=admin">
-                ⚙ Администратор<small>управление системой</small>
-            </a>
+<?php foreach ($roles as $key => $r): ?>
+            <button type="button" class="role-dropdown__item<?= $key === $selectedRole ? ' is-selected' : '' ?>"
+                    data-role="<?= e($key) ?>" data-title="<?= e($r['title']) ?>">
+                <?= $r['icon'] ?> <?= e($r['title']) ?><small><?= e($r['hint']) ?></small>
+            </button>
+<?php endforeach; ?>
         </div>
 
         <form class="frm" method="post" action="" id="loginForm">
             <input type="hidden" name="_form" value="login_form">
             <input type="hidden" name="csrf" value="<?= e($_SESSION['csrf']) ?>">
+            <input type="hidden" name="role" id="roleInput" value="<?= e($selectedRole) ?>">
             <input class="o o2" type="password" name="password" id="password"
                    aria-label="Пароль" required
                    autocomplete="current-password" placeholder="Введите значение">
@@ -179,6 +198,40 @@ document.addEventListener('DOMContentLoaded', function () {
         console.warn('Шляпа: не найдены roleToggle/roleDropdown');
         return;
     }
+
+    var roleInput = document.getElementById('roleInput');
+    var form = document.getElementById('loginForm');
+
+    function showToast(text) {
+        var old = document.querySelector('.msg-box');
+        if (old) old.remove();
+        var m = document.createElement('div');
+        m.className = 'msg-box';
+        m.textContent = text;
+        document.body.appendChild(m);
+        setTimeout(function () { m.style.transition = 'opacity .4s'; m.style.opacity = '0'; setTimeout(function () { m.remove(); }, 400); }, 4000);
+    }
+
+    // Выбор роли
+    dropdown.querySelectorAll('[data-role]').forEach(function (btn) {
+        btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            roleInput.value = btn.getAttribute('data-role');
+            dropdown.querySelectorAll('[data-role]').forEach(function (b) { b.classList.toggle('is-selected', b === btn); });
+            if (link) link.textContent = 'Роль: ' + btn.getAttribute('data-title');
+            setOpen(false);
+        });
+    });
+
+    // Без роли форма не отправляется (в т.ч. не открывается капча)
+    document.addEventListener('submit', function (e) {
+        if (e.target === form && !roleInput.value) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            setOpen(true);
+            showToast('Сначала выберите роль');
+        }
+    }, true);
 
     function setOpen(open) {
         dropdown.classList.toggle('open', open);

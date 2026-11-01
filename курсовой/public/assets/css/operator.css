@@ -1,0 +1,57 @@
+/* Страницы оператора (макет main_operator). Базовые стили — admin.css. */
+
+.op-stage{padding-bottom:1.5rem}
+
+/* Меню: три кнопки в ряд, как на макете */
+.op-menu{display:grid;grid-template-columns:repeat(3,1fr);gap:38px;margin:26px 0 18px;position:relative;z-index:1}
+.op-menu .admin-button{display:flex;align-items:center;justify-content:center;min-height:50px;font-size:19px}
+
+/* Центральная панель: на главной узкая, на внутренних страницах — во всю ширину */
+.op-panel{position:relative;z-index:1;width:min(100%,430px);min-height:300px;margin:0 auto;padding:22px;
+    border:3px double #c24b2e;border-radius:13px;background:rgba(255,236,208,.78);
+    box-shadow:0 0 0 1px rgba(190,58,35,.15) inset;text-align:left;color:#6d2a1d}
+.op-panel--wide{width:100%}
+.op-panel h1{font-size:27px;margin:4px 0 16px;color:#a51c1b;font-style:italic;text-align:center}
+.op-panel h2{font-size:19px;margin:20px 0 8px;color:#a51c1b;font-style:italic}
+.op-panel p{font-size:15px;color:#8c3b2a;margin:0 0 10px}
+.op-panel a{color:#9d1718}
+
+.op-footer{margin-top:14px}
+
+/* Карточка сведений «ключ — значение» */
+.op-dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:0 0 12px;font-size:15px}
+.op-dl dt{font-weight:700;font-style:italic;color:#9d1718}
+.op-dl dd{margin:0;color:#6d2a1d;word-break:break-word}
+
+.op-counters{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}
+.op-counter{display:block;padding:10px;border:2px solid #c24b2e;border-radius:12px;background:rgba(255,246,230,.7);
+    text-align:center;font-size:13px;color:#8c3b2a;text-decoration:none}
+.op-counter b{display:block;font-size:26px;font-style:italic;color:#a51c1b}
+.op-counter:hover{background:rgba(255,226,188,.9)}
+
+.op-filter{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+.op-filter label{font-size:14px;font-weight:700;font-style:italic;display:flex;align-items:center;gap:6px}
+.op-filter input,.op-filter select{font:inherit;font-size:15px;color:#6d2a1d;padding:7px 10px;border:2px solid #c24b2e;border-radius:9px;background:#fff6e6}
+.op-filter input[type=search]{min-width:230px}
+
+.op-inline{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0}
+.op-inline input[type=text]{font:inherit;font-size:13px;padding:5px 8px;border:2px solid #c24b2e;border-radius:8px;background:#fff6e6;color:#6d2a1d;min-width:150px}
+.op-actions{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.op-actions form{margin:0}
+.op-reject{background:linear-gradient(#ffe0dc,#f2a79d)}
+.op-muted{color:#b9805f;font-size:13px}
+.op-table td.num,.op-table th.num{text-align:right}
+
+@media print{
+    body{background:#fff}
+    .admin-stage:before,.admin-stage:after,.admin-header,.op-menu,.op-footer,.op-filter,.op-actions,.admin-pager{display:none!important}
+    .admin-stage{border:0;background:#fff;padding:0}
+    .op-panel{border:0;background:#fff;width:100%}
+}
+
+@media(max-width:850px){
+    .op-menu{grid-template-columns:1fr;gap:8px;margin:14px 0}
+    .op-panel{padding:14px}
+    .op-counters{grid-template-columns:1fr 1fr}
+    .op-dl{grid-template-columns:1fr}
+}
