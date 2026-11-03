@@ -16,6 +16,14 @@
 .ab-header__left { display: flex; align-items: center; gap: 1cqw; text-decoration: none; }
 .ab-header__title { font-size: 1.8cqw; font-weight: 700; font-style: italic; color: var(--ab-red); }
 .ab-header .profile-header__right { font-style: italic; font-weight: 700; color: var(--ab-red); }
+.ab-header__right { display: flex; align-items: center; gap: 1.6cqw; }
+.ab-logout {
+    padding: .5cqw 1.2cqw; font-size: 1.05cqw; font-weight: 700; font-style: italic; color: #fff; text-decoration: none;
+    background: linear-gradient(86deg, var(--ab-dark) 32%, #F62E2D 86%);
+    border: max(1px,.08cqw) solid #000; border-radius: .5cqw; box-shadow: inset 0 3px 3px rgba(0,0,0,.25);
+    transition: filter .15s, transform .15s; white-space: nowrap;
+}
+.ab-logout:hover { filter: brightness(1.1); transform: translateY(-1px); }
 
 .ab-footer {
     left: 17%; top: 89%;
@@ -237,6 +245,8 @@ a.ab-row:hover { background: #f7e1b9; transform: translateX(2px); }
     .ab-header { left: 5%; top: 4%; width: 90%; height: 8%; }
     .ab-header__title { font-size: 4.6cqw; }
     .ab-header .profile-header__right { font-size: 3.2cqw; }
+    .ab-logout { font-size: 3cqw; padding: 1cqw 2.4cqw; }
+    .ab-header__right { gap: 2.4cqw; }
     .ab-footer { left: 5%; top: 93%; font-size: 3cqw; }
 
     .ab-btn { font-size: 4cqw; }

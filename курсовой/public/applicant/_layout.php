@@ -96,9 +96,12 @@ function ab_head(string $title, string $bodyClass = ''): void
                 <span class="profile-header__avatar">🎪</span>
                 <span class="ab-header__title">ИС Абитуриент</span>
             </a>
-            <div class="profile-header__right">
-                <div class="profile-header__avatar">👤</div>
-                <div><?= ab_h($full) ?><br><small>Абитуриент</small></div>
+            <div class="ab-header__right">
+                <div class="profile-header__right">
+                    <div class="profile-header__avatar">👤</div>
+                    <div><?= ab_h($full) ?><br><small>Абитуриент</small></div>
+                </div>
+                <a class="ab-logout" href="../logout.php" title="Выйти из системы">Выйти</a>
             </div>
         </div>
 <?php

@@ -561,7 +561,7 @@ admin_head('Консоль БД');
     <p class="dbc-msg dbc-msg--err">Плагин не загружен — <?= h($pe) ?></p>
 <?php endforeach; ?>
 
-<div class="dbc-section">
+<div class="dbc-section" id="dbc-section">
 <nav class="admin-tabs" aria-label="Таблицы">
     <?php foreach ($tables as $t): ?>
         <a class="admin-tabs__item<?= $t === $table ? ' is-current' : '' ?>" href="?table=<?= h(urlencode($t)) ?>"><?= h($t) ?></a>
@@ -631,6 +631,16 @@ admin_head('Консоль БД');
     try { TABLES = JSON.parse(term.dataset.tables || '[]'); COMMANDS = JSON.parse(term.dataset.commands || '[]'); } catch (e) {}
     var CLIENT = ['clear', 'cls', 'history', 'write', 'sudo', 'exit', 'logout'];
     COMMANDS = COMMANDS.concat(CLIENT).filter(function (v, i, a) { return a.indexOf(v) === i; }).sort();
+
+    // Вывод консоли переживает перезагрузку страницы и переходы по админке (в пределах вкладки)
+    var OUT_KEY = 'dbc_out';
+    function saveOut() {
+        try {
+            while (out.innerHTML.length > 400000 && out.children.length > 1) out.removeChild(out.children[0]);
+            sessionStorage.setItem(OUT_KEY, out.innerHTML);
+        } catch (e) {}
+    }
+    new MutationObserver(saveOut).observe(out, { childList: true });
 
     var write = false, busy = false, hist = [], hIdx = 0, draft = '';
     try { hist = JSON.parse(localStorage.getItem('dbc_hist') || '[]'); if (!Array.isArray(hist)) hist = []; } catch (e) { hist = []; }
@@ -780,9 +790,54 @@ admin_head('Консоль БД');
     });
 
     setPrompt();
-    printText('Консоль БД «' + DB + '». Введите help — список команд, Tab — автодополнение, ↑/↓ — история.', 'dbc-dim');
+    var saved = null;
+    try { saved = sessionStorage.getItem(OUT_KEY); } catch (e) {}
+    if (saved) { out.innerHTML = saved; toBottom(); }
+    else printText('Консоль БД «' + DB + '». Введите help — список команд, Tab — автодополнение, ↑/↓ — история.', 'dbc-dim');
     resize();
     input.focus();
+})();
+</script>
+
+<script>
+// Бесшовное переключение таблиц / «Данные» / «Структура» / страниц: заменяем только нижний блок,
+// страница не перезагружается, поэтому консоль, её вывод, режим записи и фокус остаются как были.
+(function () {
+    var sec = document.getElementById('dbc-section');
+    if (!sec || !window.fetch || !window.history || !history.pushState) return;
+    var token = 0;
+
+    function load(url, push) {
+        var my = ++token;
+        sec.style.opacity = '.5';
+        sec.style.transition = 'opacity .15s';
+        fetch(url, { credentials: 'same-origin', headers: { 'X-Requested-With': 'fetch' } })
+            .then(function (r) { if (!r.ok) throw new Error('http'); return r.text(); })
+            .then(function (t) {
+                if (my !== token) return;                       // пришёл устаревший ответ
+                var doc = new DOMParser().parseFromString(t, 'text/html');
+                var fresh = doc.getElementById('dbc-section');
+                if (!fresh) throw new Error('no section');      // например, сессия истекла
+                sec.innerHTML = fresh.innerHTML;
+                if (push) history.pushState({ dbc: 1 }, '', url);
+            })
+            .catch(function () { if (my === token) window.location.href = url; })   // запасной вариант: обычный переход
+            .then(function () { if (my === token) sec.style.opacity = ''; });
+    }
+
+    sec.addEventListener('click', function (e) {
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        var a = e.target.closest ? e.target.closest('a') : null;
+        if (!a || !sec.contains(a)) return;
+        var href = a.getAttribute('href');
+        if (!href || href.charAt(0) !== '?') return;           // только внутренние переключатели
+        e.preventDefault();
+        load(window.location.pathname + href, true);
+    });
+
+    window.addEventListener('popstate', function () {          // кнопки «назад/вперёд» браузера
+        load(window.location.pathname + window.location.search, false);
+    });
 })();
 </script>
 <?php admin_foot();

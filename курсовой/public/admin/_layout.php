@@ -70,7 +70,10 @@ function admin_head(string $title): void
 <main class="admin-stage">
     <header class="admin-header">
         <a class="brand" href="index.php"><img src="../assets/img/logo.png" alt=""> <span>ИС Абитуриент</span></a>
-        <a class="admin-button" href="index.php">Назад</a>
+        <div class="admin-header__actions" style="display:flex;gap:10px">
+            <a class="admin-button admin-button--inline" href="index.php">Назад</a>
+            <a class="admin-button admin-button--inline" href="../logout.php">Выйти</a>
+        </div>
     </header>
     <section class="admin-workspace admin-workspace--page admin-section">
         <h1><?= h($title) ?></h1>

@@ -98,6 +98,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['_form'] ?? '') === 'regist
                 db()->commit();
 
                 // Автоматический вход
+                session_regenerate_id(true);
                 $_SESSION['user_id']   = (int)$userId;
                 $_SESSION['user_role'] = 'applicant';
                 $_SESSION['user_login'] = $login;
@@ -124,6 +125,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['_form'] ?? '') === 'regist
 <link rel="stylesheet" href="assets/css/main.css">
 
 <style>
+/* Подвал с контактами — под карточкой и не перехватывает клики */
+.o13{z-index:1;pointer-events:none}
+
 /* ===== Карточка регистрации поверх билета ===== */
 .reg-card{
     position:absolute;left:22%;top:16%;width:56%;height:70%;z-index:5;
@@ -184,11 +188,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['_form'] ?? '') === 'regist
 <body>
 <main class="stage">
     <div class="stage-inner">
-        <!-- Фон и декор из основной разметки -->
+        <!-- Фон и подвал. Шляпа, стрелка и волнистая линия на регистрации не нужны -->
         <div class="o o1"></div>
-        <div class="o o9"></div>
-        <div class="o o10"></div>
-        <div class="o o11"></div>
         <div class="o o13"></div>
 
         <!-- Карточка регистрации -->
