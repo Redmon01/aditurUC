@@ -86,13 +86,21 @@
             const res  = await fetch('captcha/check.php', {
                 method: 'POST',
                 headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({order: pieces.map(function (p) { return p.pos; })})
+                body: JSON.stringify({
+                    order: pieces.map(function (p) { return p.pos; }),
+                    login: (document.getElementById('login') || {}).value || ''
+                })
             });
             const data = await res.json();
             if (data.ok) {
                 passed = true;
                 overlay.hidden = true;
                 form.submit();          // нативная отправка, мимо нашего перехвата
+            } else if (data.blocked) {
+                // Три неудачи подряд: учётная запись заблокирована — отправляем форму, сервер покажет сообщение
+                passed = true;
+                overlay.hidden = true;
+                form.submit();
             } else {
                 setStatus('Неверно! ' + (data.error || '') + ' Пробуем новый набор…');
                 await loadCaptcha();

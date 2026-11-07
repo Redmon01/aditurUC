@@ -6,10 +6,53 @@ require_once __DIR__ . '/Logger.php';
 
 class Auth
 {
+    /** Тексты сообщений по ТЗ (Приложение 1 КИМ, задание 4) */
+    public const MSG_BAD_CREDENTIALS = 'Вы ввели неверный логин или пароль. Пожалуйста проверьте ещё раз введенные данные';
+    public const MSG_BLOCKED         = 'Вы заблокированы. Обратитесь к администратору';
+    public const MSG_SUCCESS         = 'Вы успешно авторизовались';
+
+    /** Бессрочная блокировка: снимает только администратор (кнопка «Разблокировать») */
+    public const BLOCK_FOREVER = '9999-12-31 23:59:59';
+
+    /** Учётная запись заблокирована? */
+    public static function isBlocked(array $user): bool
+    {
+        return $user['locked_until'] !== null && strtotime((string)$user['locked_until']) > time();
+    }
+
     /**
-     * Попытка входа. Возвращает ['ok'=>bool, 'error'=>?string, 'user'=>?array].
+     * Фиксирует неудачную попытку (неверный пароль, неверно собранный пазл, неверная роль).
+     * После MAX_LOGIN_ATTEMPTS неудач ПОДРЯД учётная запись блокируется бессрочно.
+     * Возвращает true, если запись заблокирована этой попыткой или уже была заблокирована.
      */
-    public static function attempt(string $login, string $password): array
+    public static function registerFailure(string $login, string $reason): bool
+    {
+        $user = db_fetch_one(
+            'SELECT * FROM users WHERE login = ? AND is_deleted = 0 AND is_active = 1 LIMIT 1',
+            [$login]
+        );
+        if (!$user) return false;                       // несуществующий логин блокировать нечего
+        if (self::isBlocked($user)) return true;
+
+        $newAttempts = (int)$user['failed_attempts'] + 1;
+        $blockNow    = $newAttempts >= MAX_LOGIN_ATTEMPTS;
+
+        db_execute(
+            'UPDATE users SET failed_attempts = ?, locked_until = ? WHERE id = ?',
+            [$newAttempts, $blockNow ? self::BLOCK_FOREVER : null, $user['id']]
+        );
+        Logger::write((int)$user['id'], $blockNow ? 'account_blocked' : 'login_failed', 'users', (int)$user['id'], [
+            'login' => $login, 'reason' => $reason, 'attempt' => $newAttempts,
+            'ip' => $_SERVER['REMOTE_ADDR'] ?? '',
+        ]);
+        return $blockNow;
+    }
+
+    /**
+     * Попытка входа. Возвращает ['ok'=>bool, 'error'=>?string, 'blocked'=>bool, 'user'=>?array].
+     * $expectedRole — роль, выбранная на форме (null — не проверять).
+     */
+    public static function attempt(string $login, string $password, ?string $expectedRole = null): array
     {
         $user = db_fetch_one(
             'SELECT * FROM users WHERE login = ? AND is_deleted = 0 AND is_active = 1 LIMIT 1',
@@ -17,40 +60,28 @@ class Auth
         );
 
         if (!$user) {
-            return ['ok' => false, 'error' => 'Неверный логин или пароль', 'user' => null];
+            return ['ok' => false, 'error' => self::MSG_BAD_CREDENTIALS, 'blocked' => false, 'user' => null];
         }
 
-        // Проверка блокировки
-        if ($user['locked_until'] !== null && strtotime($user['locked_until']) > time()) {
-            $mins = (int)ceil((strtotime($user['locked_until']) - time()) / 60);
-            return ['ok' => false, 'error' => "Учётная запись заблокирована ещё на {$mins} мин.", 'user' => null];
+        if (self::isBlocked($user)) {
+            return ['ok' => false, 'error' => self::MSG_BLOCKED, 'blocked' => true, 'user' => null];
         }
 
-        // Проверка пароля (Argon2id)
-        if (!password_verify($password, $user['password_hash'])) {
-            // Инкрементируем счётчик неудач
-            $newAttempts = (int)$user['failed_attempts'] + 1;
-            $lockedUntil = $newAttempts >= MAX_LOGIN_ATTEMPTS
-                ? date('Y-m-d H:i:s', time() + LOCKOUT_DURATION_MIN * 60)
-                : null;
+        // Пароль (Argon2id) и совпадение выбранной роли с ролью учётной записи
+        $passwordOk = password_verify($password, $user['password_hash']);
+        $roleOk     = $expectedRole === null || $user['role'] === $expectedRole;
 
-            db_execute(
-                'UPDATE users SET failed_attempts = ?, locked_until = ? WHERE id = ?',
-                [$newAttempts, $lockedUntil, $user['id']]
-            );
-
-            Logger::write((int)$user['id'], 'login_failed', 'users', (int)$user['id'], [
-                'login' => $login, 'ip' => $_SERVER['REMOTE_ADDR'] ?? '',
-            ]);
-
-            $left = MAX_LOGIN_ATTEMPTS - $newAttempts;
-            $msg  = $left > 0
-                ? "Неверный логин или пароль. Осталось попыток: {$left}"
-                : 'Превышено число попыток. Учётная запись заблокирована на ' . LOCKOUT_DURATION_MIN . ' мин.';
-            return ['ok' => false, 'error' => $msg, 'user' => null];
+        if (!$passwordOk || !$roleOk) {
+            $blocked = self::registerFailure($login, $passwordOk ? 'wrong_role' : 'wrong_password');
+            return [
+                'ok' => false,
+                'error' => $blocked ? self::MSG_BLOCKED : self::MSG_BAD_CREDENTIALS,
+                'blocked' => $blocked,
+                'user' => null,
+            ];
         }
 
-        // Успех — сбрасываем счётчик
+        // Успех — «подряд» прервано, сбрасываем счётчик
         db_execute(
             'UPDATE users SET failed_attempts = 0, locked_until = NULL WHERE id = ?',
             [$user['id']]
@@ -70,7 +101,7 @@ class Auth
         ]);
 
         unset($user['password_hash'], $user['totp_secret']);
-        return ['ok' => true, 'error' => null, 'user' => $user];
+        return ['ok' => true, 'error' => null, 'blocked' => false, 'user' => $user];
     }
 
     /** Выход */

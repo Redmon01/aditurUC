@@ -22,47 +22,57 @@ $roles = [
 $selectedRole = (string)($_POST['role'] ?? '');
 if (!isset($roles[$selectedRole])) $selectedRole = '';
 
-$error_login_form = '';
-$captcha_required = ((int)($_SESSION['login_fails'] ?? 0)) >= 1;
+// Уведомление пользователю: тип (error/warning/success), заголовок, пиктограмма и полезный текст (требование ТЗ)
+$notice       = null;
+$loginSuccess = false;
+$captcha_required = true;   // ТЗ: интерактивная капча на странице авторизации всегда
+
+function make_notice(string $type, string $text): array
+{
+    $meta = [
+        'error'   => ['title' => 'Ошибка',         'icon' => '⛔'],
+        'warning' => ['title' => 'Предупреждение', 'icon' => '⚠️'],
+        'success' => ['title' => 'Информация',     'icon' => '✅'],
+    ][$type];
+    return ['type' => $type, 'title' => $meta['title'], 'icon' => $meta['icon'], 'text' => $text];
+}
 
 // ===== Обработка формы «login_form» =====
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['_form'] ?? '') === 'login_form') {
     if (!hash_equals($_SESSION['csrf'], (string)($_POST['csrf'] ?? ''))) {
-        $error_login_form = 'Сессия устарела, обновите страницу';
+        $notice = make_notice('error', 'Сессия устарела. Обновите страницу (F5) и повторите вход.');
     } else {
         $password = (string)($_POST['password'] ?? '');
         $login    = trim((string)($_POST['login'] ?? ''));
 
         // Роль обязательна: без выбора роли войти нельзя
-        if ($selectedRole === '') $error_login_form = 'Выберите роль';
+        $problem = '';
+        if ($selectedRole === '') $problem = 'Выберите роль: нажмите на шляпу справа от формы.';
+        if ($problem === '' && $login === '')    $problem = 'Заполните поле «Логин».';
+        if ($problem === '' && $password === '') $problem = 'Заполните поле «Пароль».';
 
-        if ($error_login_form === '' && $password === '') $error_login_form = 'Заполните поле «Пароль»';
-        if ($error_login_form === '' && $login === '')    $error_login_form = 'Заполните поле «Логин»';
-
-        if ($error_login_form === '') {
-            if ($captcha_required && empty($_SESSION['captcha_passed'])) {
-                $error_login_form = 'Подтвердите капчу: соберите картинку';
-            } else {
+        if ($problem !== '') {
+            $notice = make_notice('warning', $problem);
+        } else {
+            $acc = db_fetch_one(
+                'SELECT * FROM users WHERE login = ? AND is_deleted = 0 AND is_active = 1 LIMIT 1',
+                [$login]
+            );
+            if ($acc && Auth::isBlocked($acc)) {
+                // Учётная запись уже заблокирована (в том числе только что неверным пазлом)
                 unset($_SESSION['captcha_passed']);
-
-                // Выбранная роль должна совпадать с ролью учётной записи
-                $acc = db_fetch_one(
-                    'SELECT role FROM users WHERE login = ? AND is_deleted = 0 AND is_active = 1 LIMIT 1',
-                    [$login]
-                );
-                if ($acc && $acc['role'] !== $selectedRole) {
-                    $result = ['ok' => false, 'error' => 'Неверный логин, пароль или роль', 'user' => null];
-                } else {
-                    $result = Auth::attempt($login, $password);
-                }
+                $notice = make_notice('error', Auth::MSG_BLOCKED);
+            } elseif (empty($_SESSION['captcha_passed'])) {
+                $notice = make_notice('warning', 'Сначала соберите картинку из фрагментов, затем нажмите «Войти».');
+            } else {
+                unset($_SESSION['captcha_passed']);       // одна капча — одна попытка входа
+                $result = Auth::attempt($login, $password, $selectedRole);
                 if ($result['ok']) {
-                    $_SESSION['login_fails'] = 0;
-                    header('Location: dashboard.php');
-                    exit;
+                    $loginSuccess = true;
+                    $notice = make_notice('success', Auth::MSG_SUCCESS);
+                } else {
+                    $notice = make_notice('error', $result['error']);
                 }
-
-                $_SESSION['login_fails'] = ($_SESSION['login_fails'] ?? 0) + 1;
-                $error_login_form = $result['error'];
             }
         }
     }
@@ -111,10 +121,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['_form'] ?? '') === 'login_
 
 .msg-box{
     position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:1100;
+    display:flex;gap:12px;align-items:flex-start;
     background:#F1DAB4;border:2px solid #BC3531;border-radius:8px;
     color:#BC3531;font-family:'Inter',sans-serif;font-size:14px;font-weight:600;
-    padding:10px 20px;box-shadow:0 6px 18px rgba(0,0,0,.25);max-width:90%;text-align:center;
+    padding:10px 20px;box-shadow:0 6px 18px rgba(0,0,0,.25);max-width:90%;text-align:left;
 }
+.msg-box__icon{font-size:26px;line-height:1}
+.msg-box__title{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;opacity:.8;margin-bottom:2px}
+.msg-box--warning{border-color:#C98A00;color:#7a5200}
+.msg-box--success{border-color:#2E7D32;color:#1B5E20}
 
 @media (max-aspect-ratio:1/1){
     .role-dropdown{left:55%;top:46%;width:40cqw;padding:1.2cqw}
@@ -126,8 +141,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['_form'] ?? '') === 'login_
 </head>
 <body>
 
-<?php if ($error_login_form !== ''): ?>
-    <div class="msg-box"><?= e($error_login_form) ?></div>
+<?php if ($notice !== null): ?>
+    <div class="msg-box msg-box--<?= e($notice['type']) ?>" role="alert">
+        <span class="msg-box__icon" aria-hidden="true"><?= $notice['icon'] ?></span>
+        <div>
+            <div class="msg-box__title"><?= e($notice['title']) ?></div>
+            <div><?= e($notice['text']) ?></div>
+        </div>
+    </div>
+<?php endif; ?>
+<?php if ($loginSuccess): ?>
+<script>setTimeout(function () { window.location.href = 'dashboard.php'; }, 1500);</script>
 <?php endif; ?>
 
 <main class="stage">

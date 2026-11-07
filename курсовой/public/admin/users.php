@@ -57,7 +57,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             if (!$errors && $action === 'create'
                 && db_fetch_one('SELECT id FROM users WHERE login = ? LIMIT 1', [$login])) {
-                $errors[] = 'Такой логин уже занят';
+                $errors[] = 'Пользователь с логином «' . $login . '» уже существует. Укажите другой логин.';
             }
             if (!$errors && $email !== ''
                 && db_fetch_one('SELECT id FROM users WHERE email = ? AND id <> ? LIMIT 1', [$email, $id])) {
