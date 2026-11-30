@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Хост: 127.0.0.1
--- Время создания: Окт 29 2026 г., 06:53
+-- Время создания: Ноя 30 2026 г., 12:11
 -- Версия сервера: 10.4.32-MariaDB
 -- Версия PHP: 8.0.30
 
@@ -95,7 +95,8 @@ INSERT INTO `applicants` (`id`, `last_name`, `first_name`, `patronymic`, `birth_
 (5, 'Смирнов', 'Алексей', 'Олегович', '2008-05-12', 'М', NULL, '4515', '667788', NULL, '12345678905', '+7 912 000-00-05', 'smirnov@example.com', 'Тула, ул. Советская, 12-45', 'РФ', 'Аттестат', '2026', 3.90, 8, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
 (6, 'Васильева', 'Елена', 'Павловна', '2008-09-01', 'Ж', NULL, '4516', '332211', NULL, '12345678906', '+7 912 000-00-06', 'vasileva@example.com', 'Москва, ул. Полевая, 9-78', 'РФ', 'Аттестат', '2026', 4.60, 9, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
 (7, 'Орлов', 'Дмитрий', 'Максимович', '2007-12-19', 'М', NULL, '4517', '778899', NULL, '12345678907', '+7 912 000-00-07', 'orlov@example.com', 'Орёл, ул. Лесная, 1-12', 'РФ', 'Аттестат', '2025', 4.40, NULL, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
-(8, 'Николаева', 'София', 'Андреевна', '2008-02-14', 'Ж', NULL, '4518', '445566', NULL, '12345678908', '+7 912 000-00-08', 'nikolaeva@example.com', 'Москва, ул. Речная, 5-33', 'РФ', 'Аттестат', '2026', 4.70, NULL, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01');
+(8, 'Николаева', 'София', 'Андреевна', '2008-02-14', 'Ж', NULL, '4518', '445566', NULL, '12345678908', '+7 912 000-00-08', 'nikolaeva@example.com', 'Москва, ул. Речная, 5-33', 'РФ', 'Аттестат', '2026', 4.70, NULL, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(9, '3333333333333', '3333333333333', '3333333333333', '2000-01-01', 'М', NULL, NULL, NULL, NULL, NULL, '3333333333333', '3333333333333@nn.rr', NULL, 'РФ', NULL, NULL, NULL, 10, 0, '2026-11-02 14:46:32', '2026-11-02 14:46:32');
 
 -- --------------------------------------------------------
 
@@ -114,22 +115,23 @@ CREATE TABLE `applications` (
   `verified_by` int(10) UNSIGNED DEFAULT NULL,
   `is_deleted` tinyint(1) NOT NULL DEFAULT 0,
   `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  `payer_id` int(10) UNSIGNED DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Дамп данных таблицы `applications`
 --
 
-INSERT INTO `applications` (`id`, `applicant_id`, `registration_number`, `status`, `education_basis`, `submitted_at`, `verified_at`, `verified_by`, `is_deleted`, `created_at`, `updated_at`) VALUES
-(1, 1, '2026-0001', 'verified', 'Бюджет', '2026-06-20 10:15:00', '2026-06-21 09:00:00', 2, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
-(2, 2, '2026-0002', 'submitted', 'Бюджет', '2026-06-21 14:40:00', NULL, NULL, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
-(3, 3, '2026-0003', 'submitted', 'Контракт', '2026-06-22 11:05:00', NULL, NULL, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
-(4, 4, '2026-0004', 'verified', 'Бюджет', '2026-06-23 16:20:00', '2026-06-24 10:30:00', 2, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
-(5, 5, '2026-0005', 'draft', 'Бюджет', NULL, NULL, NULL, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
-(6, 6, '2026-0006', 'enrolled', 'Бюджет', '2026-06-24 09:00:00', '2026-06-25 12:00:00', 2, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
-(7, 7, '2026-0007', 'rejected', 'Бюджет', '2026-06-25 15:45:00', '2026-06-26 09:15:00', 2, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
-(8, 8, '2026-0008', 'submitted', 'Бюджет', '2026-06-26 13:10:00', NULL, NULL, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01');
+INSERT INTO `applications` (`id`, `applicant_id`, `registration_number`, `status`, `education_basis`, `submitted_at`, `verified_at`, `verified_by`, `is_deleted`, `created_at`, `updated_at`, `payer_id`) VALUES
+(1, 1, '2026-0001', 'verified', 'Бюджет', '2026-06-20 10:15:00', '2026-06-21 09:00:00', 2, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01', NULL),
+(2, 2, '2026-0002', 'submitted', 'Бюджет', '2026-06-21 14:40:00', NULL, NULL, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01', NULL),
+(3, 3, '2026-0003', 'submitted', 'Контракт', '2026-06-22 11:05:00', NULL, NULL, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01', NULL),
+(4, 4, '2026-0004', 'verified', 'Бюджет', '2026-06-23 16:20:00', '2026-06-24 10:30:00', 2, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01', NULL),
+(5, 5, '2026-0005', 'draft', 'Бюджет', NULL, NULL, NULL, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01', NULL),
+(6, 6, '2026-0006', 'enrolled', 'Бюджет', '2026-06-24 09:00:00', '2026-06-25 12:00:00', 2, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01', NULL),
+(7, 7, '2026-0007', 'rejected', 'Бюджет', '2026-06-25 15:45:00', '2026-06-26 09:15:00', 2, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01', NULL),
+(8, 8, '2026-0008', 'submitted', 'Бюджет', '2026-06-26 13:10:00', NULL, NULL, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01', NULL);
 
 -- --------------------------------------------------------
 
@@ -198,6 +200,53 @@ INSERT INTO `consents` (`id`, `application_id`, `direction_id`, `status`, `submi
 -- --------------------------------------------------------
 
 --
+-- Структура таблицы `counterparties`
+--
+
+CREATE TABLE `counterparties` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `external_code` char(9) DEFAULT NULL,
+  `name` varchar(200) NOT NULL,
+  `inn` varchar(12) DEFAULT NULL,
+  `address` varchar(255) DEFAULT NULL,
+  `phone` varchar(20) DEFAULT NULL,
+  `type_id` int(10) UNSIGNED NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Дамп данных таблицы `counterparties`
+--
+
+INSERT INTO `counterparties` (`id`, `external_code`, `name`, `inn`, `address`, `phone`, `type_id`) VALUES
+(1, '000000001', 'ООО \"Поставка\"', NULL, 'г.Пятигорск', '+79198634592', 1),
+(2, '000000002', 'ООО \"Кинотеатр Квант\"', '26320045123', 'г. Железноводск, ул. Мира, 123', '+79884581555', 2),
+(3, '000000008', 'ООО \"Новый JDTO\"', '26320045111', 'г. Железноводсу', '+79884581555', 2),
+(4, '000000003', 'ООО \"Ромашка\"', '4140784214', 'г. Омск, ул. Строителей, 294', '+79882584546', 1),
+(5, '000000009', 'ООО \"Ипподром\"', '5874045632', 'г. Уфа, ул. Набережная,  37', '+79627486389', 1),
+(6, '000000010', 'ООО \"Ассоль\"', '2629011278', 'г. Калуга, ул. Пушкина, 94', '+79184572398', 2);
+
+-- --------------------------------------------------------
+
+--
+-- Структура таблицы `counterparty_types`
+--
+
+CREATE TABLE `counterparty_types` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `name` varchar(30) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Дамп данных таблицы `counterparty_types`
+--
+
+INSERT INTO `counterparty_types` (`id`, `name`) VALUES
+(2, 'Покупатель'),
+(1, 'Поставщик');
+
+-- --------------------------------------------------------
+
+--
 -- Структура таблицы `directions`
 --
 
@@ -228,6 +277,48 @@ INSERT INTO `directions` (`id`, `code`, `name`, `faculty`, `budget_places`, `con
 (6, '38.03.01', 'Экономика', 'Экономический факультет', 40, 20, 'Очная', 'Бакалавриат', 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
 (7, '38.03.02', 'Менеджмент', 'Экономический факультет', 35, 15, 'Очная', 'Бакалавриат', 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
 (8, '01.03.02', 'Прикладная математика и информатика', 'Физ-мат факультет', 30, 10, 'Очная', 'Бакалавриат', 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01');
+
+-- --------------------------------------------------------
+
+--
+-- Структура таблицы `direction_exams`
+--
+
+CREATE TABLE `direction_exams` (
+  `direction_id` int(10) UNSIGNED NOT NULL,
+  `exam_id` int(10) UNSIGNED NOT NULL,
+  `coefficient` decimal(4,2) NOT NULL DEFAULT 1.00 CHECK (`coefficient` > 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Дамп данных таблицы `direction_exams`
+--
+
+INSERT INTO `direction_exams` (`direction_id`, `exam_id`, `coefficient`) VALUES
+(1, 1, 1.00),
+(1, 2, 1.00),
+(1, 4, 1.00),
+(2, 1, 1.00),
+(2, 2, 1.00),
+(2, 4, 1.00),
+(3, 1, 1.00),
+(3, 2, 1.00),
+(3, 4, 1.00),
+(4, 1, 1.00),
+(4, 2, 1.00),
+(4, 4, 1.00),
+(5, 1, 1.00),
+(5, 2, 1.00),
+(5, 4, 1.00),
+(6, 1, 1.00),
+(6, 2, 1.00),
+(6, 5, 1.00),
+(7, 1, 1.00),
+(7, 2, 1.00),
+(7, 5, 1.00),
+(8, 1, 1.00),
+(8, 2, 1.00),
+(8, 4, 1.00);
 
 -- --------------------------------------------------------
 
@@ -336,7 +427,95 @@ INSERT INTO `logs` (`id`, `user_id`, `action`, `entity`, `entity_id`, `data_befo
 (6, 1, 'login_success', 'users', 1, '{\"ip\":\"::1\"}', NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:158.0) Gecko/20100101 Firefox/158.0', '2026-10-16 16:52:48'),
 (7, 1, 'logout', 'users', 1, NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:158.0) Gecko/20100101 Firefox/158.0', '2026-10-16 16:53:21'),
 (8, 2, 'login_success', 'users', 2, '{\"ip\":\"::1\"}', NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:158.0) Gecko/20100101 Firefox/158.0', '2026-10-16 16:53:48'),
-(9, 1, 'login_success', 'users', 1, '{\"ip\":\"::1\"}', NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0', '2026-10-29 12:43:43');
+(9, 1, 'login_success', 'users', 1, '{\"ip\":\"::1\"}', NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0', '2026-10-29 12:43:43'),
+(10, 1, 'login_success', 'users', 1, '{\"ip\":\"::1\"}', NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0', '2026-10-29 12:57:25'),
+(11, 1, 'logout', 'users', 1, NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0', '2026-10-29 16:22:18'),
+(12, 2, 'login_failed', 'users', 2, '{\"login\":\"operator1\",\"ip\":\"::1\"}', NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0', '2026-10-29 16:23:19'),
+(13, 2, 'login_failed', 'users', 2, '{\"login\":\"operator1\",\"ip\":\"::1\"}', NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0', '2026-10-29 16:23:50'),
+(14, 1, 'login_failed', 'users', 1, '{\"login\":\"admin\",\"ip\":\"::1\"}', NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0', '2026-10-29 16:24:58'),
+(15, 1, 'login_failed', 'users', 1, '{\"login\":\"admin\",\"ip\":\"::1\"}', NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0', '2026-10-29 16:25:37'),
+(16, 1, 'login_success', 'users', 1, '{\"ip\":\"::1\"}', NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0', '2026-10-29 16:26:00'),
+(17, 1, 'user_update', 'users', 2, '{\"role\":\"operator\",\"is_active\":1}', '{\"role\":\"operator\",\"is_active\":1,\"password_reset\":true}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0', '2026-10-29 16:26:16'),
+(18, 1, 'logout', 'users', 1, NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0', '2026-10-29 16:26:22'),
+(19, 2, 'login_success', 'users', 2, '{\"ip\":\"::1\"}', NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0', '2026-10-29 16:26:43'),
+(20, 2, 'logout', 'users', 2, NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0', '2026-10-29 16:27:19'),
+(21, 1, 'login_success', 'users', 1, '{\"ip\":\"::1\"}', NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0', '2026-11-01 13:14:42'),
+(22, 1, 'user_update', 'users', 3, '{\"role\":\"secretary\",\"is_active\":1}', '{\"role\":\"secretary\",\"is_active\":1,\"password_reset\":true}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0', '2026-11-01 13:14:59'),
+(23, 1, 'logout', 'users', 1, NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0', '2026-11-01 13:15:01'),
+(24, 3, 'login_success', 'users', 3, '{\"ip\":\"::1\"}', NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0', '2026-11-01 13:15:09'),
+(25, 3, 'distribution_run', 'rating_lists', NULL, NULL, '{\"participants\":3,\"recommended\":2,\"enrolled\":1,\"reserve\":0,\"not_enrolled\":0,\"excluded\":0,\"waiting\":3}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0', '2026-11-01 13:16:25'),
+(26, 3, 'logout', 'users', 3, NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0', '2026-11-01 13:16:55'),
+(27, 1, 'login_success', 'users', 1, '{\"ip\":\"::1\"}', NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0', '2026-11-01 13:18:38'),
+(28, 1, 'logout', 'users', 1, NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0', '2026-11-01 13:18:47'),
+(29, 3, 'login_success', 'users', 3, '{\"ip\":\"::1\"}', NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0', '2026-11-01 13:18:56'),
+(30, 3, 'logout', 'users', 3, NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0', '2026-11-01 13:19:18'),
+(31, 1, 'login_success', 'users', 1, '{\"ip\":\"::1\"}', NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0', '2026-11-01 13:50:16'),
+(32, 1, 'user_update', 'users', 8, '{\"role\":\"applicant\",\"is_active\":1}', '{\"role\":\"applicant\",\"is_active\":1,\"password_reset\":true}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0', '2026-11-01 13:50:30'),
+(33, 1, 'logout', 'users', 1, NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0', '2026-11-01 13:50:34'),
+(34, 8, 'login_success', 'users', 8, '{\"ip\":\"::1\"}', NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0', '2026-11-01 13:50:42'),
+(35, 1, 'login_failed', 'users', 1, '{\"login\":\"admin\",\"ip\":\"::1\"}', NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0', '2026-11-01 13:52:28'),
+(36, 1, 'login_success', 'users', 1, '{\"ip\":\"::1\"}', NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0', '2026-11-01 13:57:40'),
+(37, 1, 'user_update', 'users', 8, '{\"role\":\"applicant\",\"is_active\":1}', '{\"role\":\"applicant\",\"is_active\":1,\"password_reset\":true}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0', '2026-11-01 13:57:50'),
+(38, 1, 'logout', 'users', 1, NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0', '2026-11-01 13:57:54'),
+(39, 8, 'login_success', 'users', 8, '{\"ip\":\"::1\"}', NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0', '2026-11-01 13:58:03'),
+(40, 1, 'login_success', 'users', 1, '{\"ip\":\"::1\"}', NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0', '2026-11-02 14:30:50'),
+(41, 1, 'logout', 'users', 1, NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0', '2026-11-02 14:41:37'),
+(42, 10, 'register', 'users', 10, NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0', '2026-11-02 14:46:32'),
+(43, 10, 'create', 'applicants', 9, NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0', '2026-11-02 14:46:32'),
+(44, 1, 'login_success', 'users', 1, '{\"ip\":\"::1\"}', NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0', '2026-11-02 14:49:58'),
+(45, 1, 'logout', 'users', 1, NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0', '2026-11-02 14:51:10'),
+(46, 1, 'login_success', 'users', 1, '{\"ip\":\"::1\"}', NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0', '2026-11-02 14:54:02'),
+(47, 1, 'user_update', 'users', 5, '{\"role\":\"applicant\",\"is_active\":1}', '{\"role\":\"applicant\",\"is_active\":1,\"password_reset\":true}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0', '2026-11-02 14:54:26'),
+(48, 1, 'logout', 'users', 1, NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0', '2026-11-02 14:54:29'),
+(49, 5, 'login_success', 'users', 5, '{\"ip\":\"::1\"}', NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0', '2026-11-02 14:54:41'),
+(50, 5, 'logout', 'users', 5, NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0', '2026-11-02 14:54:43'),
+(51, 1, 'login_success', 'users', 1, '{\"ip\":\"::1\"}', NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0', '2026-11-06 23:29:05'),
+(52, 1, 'user_update', 'users', 9, '{\"role\":\"applicant\",\"is_active\":1}', '{\"role\":\"applicant\",\"is_active\":1,\"password_reset\":true}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0', '2026-11-06 23:30:02'),
+(53, 1, 'logout', 'users', 1, NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0', '2026-11-06 23:30:05'),
+(54, 9, 'login_success', 'users', 9, '{\"ip\":\"::1\"}', NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0', '2026-11-06 23:30:18'),
+(55, 9, 'logout', 'users', 9, NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0', '2026-11-06 23:30:54'),
+(56, 1, 'login_success', 'users', 1, '{\"ip\":\"::1\"}', NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0', '2026-11-07 11:36:55'),
+(57, 1, 'user_update', 'users', 9, '{\"role\":\"applicant\",\"is_active\":1}', '{\"role\":\"applicant\",\"is_active\":1,\"password_reset\":true}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0', '2026-11-07 11:37:20'),
+(58, 1, 'logout', 'users', 1, NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0', '2026-11-07 11:37:23'),
+(59, 9, 'login_success', 'users', 9, '{\"ip\":\"::1\"}', NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0', '2026-11-07 11:37:37'),
+(60, 9, 'logout', 'users', 9, NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0', '2026-11-07 11:37:40'),
+(61, 9, 'login_failed', 'users', 9, '{\"login\":\"vasileva\",\"reason\":\"wrong_password\",\"attempt\":1,\"ip\":\"::1\"}', NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0', '2026-11-07 11:37:52'),
+(62, 9, 'login_failed', 'users', 9, '{\"login\":\"vasileva\",\"reason\":\"wrong_password\",\"attempt\":2,\"ip\":\"::1\"}', NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0', '2026-11-07 11:37:57'),
+(63, 9, 'account_blocked', 'users', 9, '{\"login\":\"vasileva\",\"reason\":\"wrong_password\",\"attempt\":3,\"ip\":\"::1\"}', NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0', '2026-11-07 11:38:00'),
+(64, 1, 'login_failed', 'users', 1, '{\"login\":\"admin\",\"reason\":\"wrong_role\",\"attempt\":1,\"ip\":\"::1\"}', NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0', '2026-11-07 11:39:53'),
+(65, 1, 'login_success', 'users', 1, '{\"ip\":\"::1\"}', NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0', '2026-11-07 11:40:19'),
+(66, 1, 'login_success', 'users', 1, '{\"ip\":\"::1\"}', NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:161.0) Gecko/20100101 Firefox/161.0', '2026-11-30 17:51:09'),
+(67, 1, 'logout', 'users', 1, NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:161.0) Gecko/20100101 Firefox/161.0', '2026-11-30 17:51:29'),
+(68, 1, 'login_success', 'users', 1, '{\"ip\":\"::1\"}', NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:161.0) Gecko/20100101 Firefox/161.0', '2026-11-30 18:09:53'),
+(69, 1, 'login_failed', 'users', 1, '{\"login\":\"admin\",\"reason\":\"wrong_password\",\"attempt\":1,\"ip\":\"::1\"}', NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:161.0) Gecko/20100101 Firefox/161.0', '2026-11-30 18:10:31'),
+(70, 1, 'login_success', 'users', 1, '{\"ip\":\"::1\"}', NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:161.0) Gecko/20100101 Firefox/161.0', '2026-11-30 18:10:39'),
+(71, 1, 'user_update', 'users', 1, '{\"role\":\"admin\",\"is_active\":1}', '{\"role\":\"admin\",\"is_active\":1,\"password_reset\":true}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:161.0) Gecko/20100101 Firefox/161.0', '2026-11-30 18:11:02'),
+(72, 1, 'logout', 'users', 1, NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:161.0) Gecko/20100101 Firefox/161.0', '2026-11-30 18:11:07');
+
+-- --------------------------------------------------------
+
+--
+-- Структура таблицы `notes`
+--
+
+CREATE TABLE `notes` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `title` varchar(150) NOT NULL,
+  `content` text NOT NULL,
+  `id_user` int(10) UNSIGNED NOT NULL,
+  `created_at` date NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Дамп данных таблицы `notes`
+--
+
+INSERT INTO `notes` (`id`, `title`, `content`, `id_user`, `created_at`) VALUES
+(1, 'Конференция ИТ', 'Подготовить доклад', 4, '2027-03-15'),
+(2, 'Экзамен', 'Повторить SQL', 4, '2027-03-18'),
+(3, 'Документы', 'Сдать копию паспорта', 5, '2027-04-02'),
+(4, 'Собеседование', 'Прийти к 10:00', 5, '2027-04-10'),
+(5, 'Оплата', 'Проверить квитанцию', 4, '2027-04-21');
 
 -- --------------------------------------------------------
 
@@ -352,6 +531,7 @@ CREATE TABLE `orders` (
   `order_type` enum('Зачисление','Отчисление') NOT NULL DEFAULT 'Зачисление',
   `education_basis` enum('Бюджет','Контракт') NOT NULL DEFAULT 'Бюджет',
   `file_path` varchar(500) DEFAULT NULL,
+  `template_id` int(10) UNSIGNED DEFAULT NULL,
   `status` enum('draft','signed','published','cancelled') NOT NULL DEFAULT 'draft',
   `created_by` int(10) UNSIGNED DEFAULT NULL,
   `is_deleted` tinyint(1) NOT NULL DEFAULT 0,
@@ -363,9 +543,21 @@ CREATE TABLE `orders` (
 -- Дамп данных таблицы `orders`
 --
 
-INSERT INTO `orders` (`id`, `direction_id`, `order_number`, `order_date`, `order_type`, `education_basis`, `file_path`, `status`, `created_by`, `is_deleted`, `created_at`, `updated_at`) VALUES
-(1, 2, '101-2026', '2026-07-28', 'Зачисление', 'Бюджет', 'uploads/orders/101-2026.pdf', 'published', 3, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
-(2, 1, '102-2026', '2026-08-01', 'Зачисление', 'Бюджет', NULL, 'draft', 3, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01');
+INSERT INTO `orders` (`id`, `direction_id`, `order_number`, `order_date`, `order_type`, `education_basis`, `file_path`, `template_id`, `status`, `created_by`, `is_deleted`, `created_at`, `updated_at`) VALUES
+(1, 2, '101-2026', '2026-07-28', 'Зачисление', 'Бюджет', 'uploads/orders/101-2026.pdf', NULL, 'published', 3, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01'),
+(2, 1, '102-2026', '2026-08-01', 'Зачисление', 'Бюджет', NULL, NULL, 'draft', 3, 0, '2026-10-16 16:43:01', '2026-10-16 16:43:01');
+
+-- --------------------------------------------------------
+
+--
+-- Структура таблицы `order_items`
+--
+
+CREATE TABLE `order_items` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `order_id` int(10) UNSIGNED NOT NULL,
+  `application_id` int(10) UNSIGNED NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
@@ -390,14 +582,9 @@ CREATE TABLE `rating_lists` (
 --
 
 INSERT INTO `rating_lists` (`id`, `direction_id`, `applicant_id`, `application_id`, `total_score`, `rank_position`, `education_basis`, `enrollment_status`, `calculated_at`) VALUES
-(1, 1, 2, 2, 293.00, 1, 'Бюджет', 'recommended', '2026-07-15 10:00:00'),
-(2, 1, 1, 1, 282.00, 2, 'Бюджет', 'recommended', '2026-07-15 10:00:00'),
-(3, 1, 4, 4, 281.00, 3, 'Бюджет', 'recommended', '2026-07-15 10:00:00'),
-(4, 1, 8, 8, 271.00, 4, 'Бюджет', 'recommended', '2026-07-15 10:00:00'),
-(5, 2, 6, 6, 266.00, 1, 'Бюджет', 'enrolled', '2026-07-15 10:00:00'),
-(6, 3, 5, 5, 189.00, 1, 'Бюджет', 'reserve', '2026-07-15 10:00:00'),
-(7, 6, 3, 3, 215.00, 1, 'Контракт', 'recommended', '2026-07-15 10:00:00'),
-(8, 8, 7, 7, 233.00, 1, 'Бюджет', 'not_enrolled', '2026-07-15 10:00:00');
+(9, 1, 1, 1, 282.00, 1, 'Бюджет', 'recommended', '2026-11-01 13:16:25'),
+(10, 1, 4, 4, 281.00, 2, 'Бюджет', 'recommended', '2026-11-01 13:16:25'),
+(11, 2, 6, 6, 266.00, 1, 'Бюджет', 'enrolled', '2026-11-01 13:16:25');
 
 -- --------------------------------------------------------
 
@@ -506,15 +693,16 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`id`, `login`, `password_hash`, `role`, `full_name`, `email`, `phone`, `totp_secret`, `totp_enabled`, `failed_attempts`, `locked_until`, `password_changed_at`, `is_deletable`, `is_active`, `is_deleted`, `created_at`, `updated_at`) VALUES
-(1, 'admin', '$argon2id$v=19$m=65536,t=4,p=1$cE16aWs4MUFtL2hoOFlmMA$uvPMxcJ5uzkLp+45Aifq29RN0yG+R+9nwhSyJauOGKs', 'admin', 'Администратор системы', 'admin@university.ru', NULL, NULL, 0, 0, NULL, '2026-10-16 16:46:45', 0, 1, 0, '2026-10-16 16:43:00', '2026-10-16 16:46:45'),
-(2, 'operator1', '$argon2id$v=19$m=65536,t=4,p=1$ZTllRUh5UU02SnlNWVBkdw$OXL91+yZS8xzR9FBK+WJNqUeQ8dUBHG7Hz5erksEm4I', 'operator', 'Иванова Мария Петровна', 'ivanova@university.ru', NULL, NULL, 0, 0, NULL, '2026-10-16 16:46:45', 1, 1, 0, '2026-10-16 16:43:00', '2026-10-16 16:46:45'),
-(3, 'secretary1', '$argon2id$v=19$m=65536,t=4,p=1$aFRkVnJFSXFQSThFMVRidA$A46zDx4CIViU1tDWLYDFG1SxKMzkMNc9nUWq5EoekdU', 'secretary', 'Петров Сергей Иванович', 'petrov@university.ru', NULL, NULL, 0, 0, NULL, '2026-10-16 16:46:45', 1, 1, 0, '2026-10-16 16:43:00', '2026-10-16 16:46:45'),
+(1, 'admin', '$argon2id$v=19$m=65536,t=4,p=1$c1dJSjRPQlB2bWhYM05kOA$YeLV5PbD5aqMOUS4ajYIXgpMnRLOd+vd67mnJUly+uw', 'admin', 'Администратор системы', 'admin@university.ru', NULL, NULL, 0, 0, NULL, '2026-11-30 18:11:02', 0, 1, 0, '2026-10-16 16:43:00', '2026-11-30 18:11:02'),
+(2, 'operator1', '$argon2id$v=19$m=65536,t=4,p=1$clhScWFrYTc3Nng0TE85bA$i7rivn1Y3txQj3cbfh0D6bSPBtaZmkAsfvx1IBLLL1A', 'operator', 'Иванова Мария Петровна', 'ivanova@university.ru', NULL, NULL, 0, 0, NULL, '2026-10-29 16:26:16', 1, 1, 0, '2026-10-16 16:43:00', '2026-10-29 16:26:16'),
+(3, 'secretary1', '$argon2id$v=19$m=65536,t=4,p=1$RDIyQWdXWWU4MHpPT28xaA$+pmJUDGwcQmDSlDbERQ7s4OaGdvDxwzFUhUeAaa5bLw', 'secretary', 'Петров Сергей Иванович', 'petrov@university.ru', NULL, NULL, 0, 0, NULL, '2026-11-01 13:14:59', 1, 1, 0, '2026-10-16 16:43:00', '2026-11-01 13:14:59'),
 (4, 'ivanov', '$argon2id$v=19$m=65536,t=4,p=1$WE9FUEEyamh2dGI3eEdpZw$qrEBZiVwvn12V3mX23C5NrKWiSRMbJHhk/66vnU2yDs', 'applicant', 'Иванов Иван Иванович', 'ivanov@example.com', '+7 912 000-00-01', NULL, 0, 0, NULL, '2026-10-16 16:46:46', 1, 1, 0, '2026-10-16 16:43:01', '2026-10-16 16:46:46'),
-(5, 'petrova', '$argon2id$v=19$m=65536,t=4,p=1$d3YzblpTeUNwYWpUM1dRcA$dYK7CdtOWWbP10t2nrxSYp/5xptGBKT7nwjRMQjYnX8', 'applicant', 'Петрова Анна Сергеевна', 'petrova@example.com', '+7 912 000-00-02', NULL, 0, 0, NULL, '2026-10-16 16:46:46', 1, 1, 0, '2026-10-16 16:43:01', '2026-10-16 16:46:46'),
+(5, 'petrova', '$argon2id$v=19$m=65536,t=4,p=1$WnQuTm0wTHFveDNRSjQyLg$hnTCQqVxG48En+7LNRZ13XjJ5UMC5sbD+AiNnt0lYsM', 'applicant', 'Петрова Анна Сергеевна', 'petrova@example.com', '+7 912 000-00-02', NULL, 0, 0, NULL, '2026-11-02 14:54:26', 1, 1, 0, '2026-10-16 16:43:01', '2026-11-02 14:54:26'),
 (6, 'sidorov', '$argon2id$v=19$m=65536,t=4,p=1$VEdiNGRoQlNnSVEvVG9taA$MBSHx8FkPfMtI8IoOAbaW2PYZJ+3Kac5WtbRdDKu9yQ', 'applicant', 'Сидоров Пётр Алексеевич', 'sidorov@example.com', '+7 912 000-00-03', NULL, 0, 0, NULL, '2026-10-16 16:46:46', 1, 1, 0, '2026-10-16 16:43:01', '2026-10-16 16:46:46'),
 (7, 'kuznetsova', '$argon2id$v=19$m=65536,t=4,p=1$U1MvbTNFRVpzZEZMZGFPVA$hJHmFziG2jQ6eio+oR/sH5wGiGAvygAKCT9JYEX2m/Y', 'applicant', 'Кузнецова Мария Дмитриевна', 'kuznetsova@example.com', '+7 912 000-00-04', NULL, 0, 0, NULL, '2026-10-16 16:46:46', 1, 1, 0, '2026-10-16 16:43:01', '2026-10-16 16:46:46'),
-(8, 'smirnov', '$argon2id$v=19$m=65536,t=4,p=1$ZGxubkJpeEg5TUJoRDA4Yg$aMBT71dOZhvAxBJEvTdXbQtQ274rDmaT5C4DN+wgAjE', 'applicant', 'Смирнов Алексей Олегович', 'smirnov@example.com', '+7 912 000-00-05', NULL, 0, 0, NULL, '2026-10-16 16:46:46', 1, 1, 0, '2026-10-16 16:43:01', '2026-10-16 16:46:46'),
-(9, 'vasileva', '$argon2id$v=19$m=65536,t=4,p=1$clNQWFJIT3FZdUc3Y2ZKZQ$XX30N+PO2qasR2V2bKC7vSsnE0JKeehDqzcekUyBUGE', 'applicant', 'Васильева Елена Павловна', 'vasileva@example.com', '+7 912 000-00-06', NULL, 0, 0, NULL, '2026-10-16 16:46:47', 1, 1, 0, '2026-10-16 16:43:01', '2026-10-16 16:46:47');
+(8, 'smirnov', '$argon2id$v=19$m=65536,t=4,p=1$NzhNZFBoM0x2ajRrQzljYw$KAjnnC6mHYKSfCkas2+h4nNn9ib/RlLQjCLxFE06GHU', 'applicant', 'Смирнов Алексей Олегович', 'smirnov@example.com', '+7 912 000-00-05', NULL, 0, 0, NULL, '2026-11-01 13:57:50', 1, 1, 0, '2026-10-16 16:43:01', '2026-11-01 13:57:50'),
+(9, 'vasileva', '$argon2id$v=19$m=65536,t=4,p=1$RS5za3kxUy9IOTVtMWdvNA$O9GwfsJwHuloi68fC43VO0xH3nGUFlYhXY4c/lFKnTs', 'applicant', 'Васильева Елена Павловна', 'vasileva@example.com', '+7 912 000-00-06', NULL, 0, 3, '9999-12-31 23:59:59', '2026-11-07 11:37:20', 1, 1, 0, '2026-10-16 16:43:01', '2026-11-07 11:38:00'),
+(10, 'GDUJC', '$argon2id$v=19$m=65536,t=4,p=1$RDF2WHFkWWVLbzZrTU1Ibw$JNJ1zLzGR18TlcMo8gS+56Io4bxW3775S7itFY/QQo0', 'applicant', '3333333333333 3333333333333 3333333333333', '3333333333333@nn.rr', '3333333333333', NULL, 0, 0, NULL, '2026-11-02 14:46:32', 1, 1, 0, '2026-11-02 14:46:32', '2026-11-02 14:46:32');
 
 --
 -- Индексы сохранённых таблиц
@@ -542,7 +730,8 @@ ALTER TABLE `applications`
   ADD UNIQUE KEY `registration_number` (`registration_number`),
   ADD KEY `applicant_id` (`applicant_id`),
   ADD KEY `verified_by` (`verified_by`),
-  ADD KEY `idx_applications_status` (`status`);
+  ADD KEY `idx_applications_status` (`status`),
+  ADD KEY `fk_applications_payer` (`payer_id`);
 
 --
 -- Индексы таблицы `application_directions`
@@ -561,11 +750,33 @@ ALTER TABLE `consents`
   ADD KEY `direction_id` (`direction_id`);
 
 --
+-- Индексы таблицы `counterparties`
+--
+ALTER TABLE `counterparties`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `external_code` (`external_code`),
+  ADD KEY `fk_counterparties_type` (`type_id`);
+
+--
+-- Индексы таблицы `counterparty_types`
+--
+ALTER TABLE `counterparty_types`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `name` (`name`);
+
+--
 -- Индексы таблицы `directions`
 --
 ALTER TABLE `directions`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `code` (`code`);
+
+--
+-- Индексы таблицы `direction_exams`
+--
+ALTER TABLE `direction_exams`
+  ADD PRIMARY KEY (`direction_id`,`exam_id`),
+  ADD KEY `fk_direction_exams_exam` (`exam_id`);
 
 --
 -- Индексы таблицы `documents`
@@ -591,6 +802,13 @@ ALTER TABLE `logs`
   ADD KEY `idx_logs_entity` (`entity`,`entity_id`);
 
 --
+-- Индексы таблицы `notes`
+--
+ALTER TABLE `notes`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `notes_ibfk_1` (`id_user`);
+
+--
 -- Индексы таблицы `orders`
 --
 ALTER TABLE `orders`
@@ -598,6 +816,14 @@ ALTER TABLE `orders`
   ADD UNIQUE KEY `order_number` (`order_number`),
   ADD KEY `direction_id` (`direction_id`),
   ADD KEY `created_by` (`created_by`);
+
+--
+-- Индексы таблицы `order_items`
+--
+ALTER TABLE `order_items`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uk_order_app` (`order_id`,`application_id`),
+  ADD KEY `application_id` (`application_id`);
 
 --
 -- Индексы таблицы `rating_lists`
@@ -644,7 +870,7 @@ ALTER TABLE `achievements`
 -- AUTO_INCREMENT для таблицы `applicants`
 --
 ALTER TABLE `applicants`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
 
 --
 -- AUTO_INCREMENT для таблицы `applications`
@@ -663,6 +889,18 @@ ALTER TABLE `application_directions`
 --
 ALTER TABLE `consents`
   MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+
+--
+-- AUTO_INCREMENT для таблицы `counterparties`
+--
+ALTER TABLE `counterparties`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+
+--
+-- AUTO_INCREMENT для таблицы `counterparty_types`
+--
+ALTER TABLE `counterparty_types`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT для таблицы `directions`
@@ -686,7 +924,13 @@ ALTER TABLE `exams`
 -- AUTO_INCREMENT для таблицы `logs`
 --
 ALTER TABLE `logs`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=73;
+
+--
+-- AUTO_INCREMENT для таблицы `notes`
+--
+ALTER TABLE `notes`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT для таблицы `orders`
@@ -695,10 +939,16 @@ ALTER TABLE `orders`
   MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
+-- AUTO_INCREMENT для таблицы `order_items`
+--
+ALTER TABLE `order_items`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
 -- AUTO_INCREMENT для таблицы `rating_lists`
 --
 ALTER TABLE `rating_lists`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=12;
 
 --
 -- AUTO_INCREMENT для таблицы `results`
@@ -716,7 +966,7 @@ ALTER TABLE `templates`
 -- AUTO_INCREMENT для таблицы `users`
 --
 ALTER TABLE `users`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
 
 --
 -- Ограничения внешнего ключа сохраненных таблиц
@@ -739,7 +989,8 @@ ALTER TABLE `applicants`
 --
 ALTER TABLE `applications`
   ADD CONSTRAINT `applications_ibfk_1` FOREIGN KEY (`applicant_id`) REFERENCES `applicants` (`id`) ON DELETE CASCADE,
-  ADD CONSTRAINT `applications_ibfk_2` FOREIGN KEY (`verified_by`) REFERENCES `users` (`id`) ON DELETE SET NULL;
+  ADD CONSTRAINT `applications_ibfk_2` FOREIGN KEY (`verified_by`) REFERENCES `users` (`id`) ON DELETE SET NULL,
+  ADD CONSTRAINT `fk_applications_payer` FOREIGN KEY (`payer_id`) REFERENCES `counterparties` (`id`) ON DELETE SET NULL;
 
 --
 -- Ограничения внешнего ключа таблицы `application_directions`
@@ -756,6 +1007,19 @@ ALTER TABLE `consents`
   ADD CONSTRAINT `consents_ibfk_2` FOREIGN KEY (`direction_id`) REFERENCES `directions` (`id`) ON DELETE CASCADE;
 
 --
+-- Ограничения внешнего ключа таблицы `counterparties`
+--
+ALTER TABLE `counterparties`
+  ADD CONSTRAINT `fk_counterparties_type` FOREIGN KEY (`type_id`) REFERENCES `counterparty_types` (`id`);
+
+--
+-- Ограничения внешнего ключа таблицы `direction_exams`
+--
+ALTER TABLE `direction_exams`
+  ADD CONSTRAINT `fk_direction_exams_direction` FOREIGN KEY (`direction_id`) REFERENCES `directions` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `fk_direction_exams_exam` FOREIGN KEY (`exam_id`) REFERENCES `exams` (`id`) ON DELETE CASCADE;
+
+--
 -- Ограничения внешнего ключа таблицы `documents`
 --
 ALTER TABLE `documents`
@@ -769,11 +1033,24 @@ ALTER TABLE `logs`
   ADD CONSTRAINT `logs_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
 
 --
+-- Ограничения внешнего ключа таблицы `notes`
+--
+ALTER TABLE `notes`
+  ADD CONSTRAINT `notes_ibfk_1` FOREIGN KEY (`id_user`) REFERENCES `users` (`id`) ON DELETE CASCADE;
+
+--
 -- Ограничения внешнего ключа таблицы `orders`
 --
 ALTER TABLE `orders`
   ADD CONSTRAINT `orders_ibfk_1` FOREIGN KEY (`direction_id`) REFERENCES `directions` (`id`) ON DELETE CASCADE,
   ADD CONSTRAINT `orders_ibfk_2` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`) ON DELETE SET NULL;
+
+--
+-- Ограничения внешнего ключа таблицы `order_items`
+--
+ALTER TABLE `order_items`
+  ADD CONSTRAINT `order_items_ibfk_1` FOREIGN KEY (`order_id`) REFERENCES `orders` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `order_items_ibfk_2` FOREIGN KEY (`application_id`) REFERENCES `applications` (`id`) ON DELETE CASCADE;
 
 --
 -- Ограничения внешнего ключа таблицы `rating_lists`
